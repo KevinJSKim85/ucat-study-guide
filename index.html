@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UCAT Study Site — Learn, Practice & Mocks (2026 format)</title>
+  <!-- Inline data-URI favicon: avoids a favicon.ico request (no CDN, works offline). -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230f766e'/%3E%3Ctext x='8' y='12' font-size='9' text-anchor='middle' fill='white' font-family='sans-serif'%3EU%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-top">
+    <div class="wrap">
+      <h1 class="site-title"><a href="#home" class="site-title-link">UCAT Study Site</a></h1>
+      <p class="site-subtitle">Offline lessons, self-marking drills, a four-section timed mock runner, and progress tracking — all original practice written to the 2026 UCAT format. Scores shown are estimates.</p>
+      <div id="site-header"><!-- nav injected by nav.js --></div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============================ HOME ============================ -->
+    <section data-view-panel="home" aria-labelledby="home-h">
+      <h2 id="home-h">The UCAT at a glance</h2>
+      <div id="home-overview"><!-- overview injected --></div>
+
+      <div class="panel-card">
+        <h3>Exact format (2026)</h3>
+        <div id="home-format"><!-- format table injected --></div>
+      </div>
+
+      <div class="panel-card">
+        <h3>How to use this site</h3>
+        <ol class="how-to-list">
+          <li><strong>Start here</strong> — read the format above, then take the quick diagnostic below.</li>
+          <li><strong>Learn</strong> — work through the per-section orientation lessons.</li>
+          <li><strong>Practice</strong> — drill any section and question type with instant self-marking and worked solutions.</li>
+          <li><strong>Mocks</strong> — sit the four sections in order against the clock, then see an estimated score report.</li>
+          <li><strong>Progress</strong> — track marks and estimated scaled scores by section; export a backup any time.</li>
+          <li><strong>Reference</strong> — read the scoring explainer, search the glossary, and check the FAQ.</li>
+        </ol>
+        <div class="controls-row">
+          <a class="btn btn-primary" href="#practice">Go to Practice drills</a>
+          <a class="btn" href="#mocks">Try the Diagnostic Mini-Mock</a>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3>Quick diagnostic (1 sample question)</h3>
+        <p class="muted">Answer this to see a recommended starting point. (Original practice item — not a real UCAT question.)</p>
+        <div id="home-diagnostic"><!-- question injected --></div>
+        <p id="diagnostic-recommendation" class="honesty-note" hidden></p>
+      </div>
+
+      <p class="muted small" id="home-source-note"></p>
+    </section>
+
+    <!-- ============================ LEARN ============================ -->
+    <section data-view-panel="learn" aria-labelledby="learn-h" hidden>
+      <h2 id="learn-h">Learn — section orientations</h2>
+      <p class="muted">One orientation lesson per section to start. Phase 1–3 expand these into full skill lessons. Select a lesson to open it.</p>
+      <div class="learn-layout">
+        <nav class="lesson-index" aria-label="Lesson list">
+          <div id="lesson-index"><!-- lesson index injected --></div>
+        </nav>
+        <div class="lesson-detail" id="lesson-detail" aria-live="polite"><!-- selected lesson injected --></div>
+      </div>
+    </section>
+
+    <!-- ============================ PRACTICE ============================ -->
+    <section data-view-panel="practice" aria-labelledby="practice-h" hidden>
+      <h2 id="practice-h">Practice — drills</h2>
+      <p class="muted">Drill questions by section, type, and difficulty. Pick an answer and submit: the engine marks instantly and reveals why each option is right or wrong, plus a worked solution. The correct answer is not present on the page until you submit. A calculator is available for Decision Making and Quantitative Reasoning.</p>
+
+      <form class="filter-bar" id="practice-filters" aria-label="Drill filters">
+        <div class="field">
+          <label for="filter-section">Section</label>
+          <select id="filter-section" name="section">
+            <option value="all">All sections</option>
+            <option value="VR">Verbal Reasoning</option>
+            <option value="DM">Decision Making</option>
+            <option value="QR">Quantitative Reasoning</option>
+            <option value="SJ">Situational Judgement</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filter-type">Question type</label>
+          <select id="filter-type" name="type"><option value="all">All types</option></select>
+        </div>
+        <div class="field">
+          <label for="filter-difficulty">Difficulty</label>
+          <select id="filter-difficulty" name="difficulty">
+            <option value="all">All difficulties</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+        <div class="field field-actions">
+          <button type="submit" class="btn btn-primary" id="practice-start">Start drill</button>
+        </div>
+        <div class="field field-actions">
+          <button type="button" class="btn" id="practice-calc-toggle" hidden>Calculator</button>
+        </div>
+      </form>
+      <p id="practice-status" class="muted" aria-live="polite"></p>
+      <div id="practice-questions"><!-- drill questions injected --></div>
+    </section>
+
+    <!-- ============================ MOCKS ============================ -->
+    <section data-view-panel="mocks" aria-labelledby="mocks-h" hidden>
+      <h2 id="mocks-h">Mocks</h2>
+      <p class="muted">The four sections run in the real UCAT order — Verbal Reasoning, Decision Making, Quantitative Reasoning, Situational Judgement — each separately timed. When a section's timer reaches zero it locks automatically. After the last section you get an estimated score report. Keyboard shortcuts: Alt+N next, Alt+P previous, Alt+F flag, Alt+C calculator, A–E select an option.</p>
+      <div id="mock-list"><!-- mock cards injected --></div>
+
+      <div id="mock-runner" hidden>
+        <div class="runner-bar">
+          <div>
+            <h3 id="mock-runner-title">Mock</h3>
+            <p class="muted" id="mock-phase-label"></p>
+          </div>
+          <div class="runner-bar-right">
+            <span id="mock-timer" class="timer-display" aria-live="polite"></span>
+            <button type="button" id="mock-calc-toggle" class="btn" hidden>Calculator</button>
+            <button type="button" id="mock-quit" class="btn">Quit mock</button>
+          </div>
+        </div>
+        <div id="mock-questions"><!-- section questions injected --></div>
+        <div id="mock-report" aria-live="polite"><!-- estimated score report injected --></div>
+      </div>
+    </section>
+
+    <!-- ============================ PROGRESS ============================ -->
+    <section data-view-panel="progress" aria-labelledby="progress-h" hidden>
+      <h2 id="progress-h">Progress</h2>
+      <p id="storage-status" class="muted">Detecting storage…</p>
+      <p class="honesty-note small">Every scaled score and band here is an estimate from a fixed approximation — not an official UCAT result.</p>
+
+      <div class="grid-2">
+        <div class="panel-card">
+          <h3>Overall</h3>
+          <div id="progress-overall"><!-- summary injected --></div>
+        </div>
+        <div class="panel-card">
+          <h3>Mocks taken</h3>
+          <div id="progress-mocks"><!-- mock history injected --></div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3>Estimated performance by section</h3>
+        <div id="progress-bysection"><!-- per-section table injected --></div>
+      </div>
+
+      <div class="panel-card">
+        <h3>Backup &amp; restore</h3>
+        <p class="muted">For automatic saving across reloads, open this site in Chrome, Edge, or Firefox. Safari over <code>file://</code> may not persist — use <strong>Export progress</strong> to keep a copy.</p>
+        <div class="controls-row">
+          <button type="button" id="export-progress" class="btn btn-primary">Export progress</button>
+          <label class="btn" for="import-progress">Import progress
+            <input type="file" id="import-progress" accept="application/json,.json" hidden>
+          </label>
+          <button type="button" id="reset-progress" class="btn">Reset progress</button>
+        </div>
+        <p id="import-status" class="muted" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ============================ REFERENCE ============================ -->
+    <section data-view-panel="reference" aria-labelledby="reference-h" hidden>
+      <h2 id="reference-h">Reference</h2>
+
+      <div class="subtabs" role="tablist" aria-label="Reference sections">
+        <button type="button" class="subtab" role="tab" data-ref-tab="scoring" aria-selected="true">Scoring</button>
+        <button type="button" class="subtab" role="tab" data-ref-tab="glossary" aria-selected="false">Glossary</button>
+        <button type="button" class="subtab" role="tab" data-ref-tab="faq" aria-selected="false">FAQ</button>
+      </div>
+
+      <div class="subtab-panel" data-ref-panel="scoring">
+        <div id="scoring-content" class="panel-card"><!-- scoring explainer injected --></div>
+      </div>
+
+      <div class="subtab-panel" data-ref-panel="glossary" hidden>
+        <div class="filter-bar">
+          <div class="field field-grow">
+            <label for="glossary-search">Search the glossary</label>
+            <input type="search" id="glossary-search" placeholder="e.g. scaled score, syllogism, band…" autocomplete="off">
+          </div>
+        </div>
+        <p id="glossary-count" class="muted" aria-live="polite"></p>
+        <dl id="glossary-list"><!-- glossary injected --></dl>
+      </div>
+
+      <div class="subtab-panel" data-ref-panel="faq" hidden>
+        <div id="faq-list"><!-- faq injected --></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Engine load order: loader FIRST, then PRODUCTION data (order = data/manifest.js),
+       then engine modules, then bootstrap. -->
+  <script src="assets/js/engine/loader.js"></script>
+
+  <!-- Production data (order = data/manifest.js). -->
+  <script src="data/questions/vr.js"></script>
+  <script src="data/questions/dm.js"></script>
+  <script src="data/questions/qr.js"></script>
+  <script src="data/scenarios/sj-scenarios.js"></script>
+  <script src="data/questions/sj.js"></script>
+  <script src="data/mocks/mock-01.js"></script>
+  <script src="data/lessons/lessons.js"></script>
+  <script src="data/schedule.js"></script>
+  <script src="data/reference.js"></script>
+
+  <!-- Engine modules + bootstrap. engine.js before interactions.js (shared _el). -->
+  <script src="assets/js/engine/engine.js"></script>
+  <script src="assets/js/engine/interactions.js"></script>
+  <script src="assets/js/engine/calculator.js"></script>
+  <script src="assets/js/engine/timer.js"></script>
+  <script src="assets/js/engine/scoring.js"></script>
+  <script src="assets/js/engine/mock.js"></script>
+  <script src="assets/js/engine/progress.js"></script>
+  <script src="assets/js/engine/nav.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

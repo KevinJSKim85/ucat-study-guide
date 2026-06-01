@@ -1,0 +1,11 @@
+# OS / editor noise
+.DS_Store
+*.swp
+*~
+
+# Node (none used at runtime, but keep clean if tooling is added later)
+node_modules/
+npm-debug.log*
+
+# Vercel (added in Phase 5)
+.vercel/

@@ -1,0 +1,3911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UCAT Study Site — Learn, Practice & Mocks (2026 format)</title>
+  <!-- Inline data-URI favicon: avoids a favicon.ico request (no CDN, works offline). -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230f766e'/%3E%3Ctext x='8' y='12' font-size='9' text-anchor='middle' fill='white' font-family='sans-serif'%3EU%3C/text%3E%3C/svg%3E">
+  <style>
+/*
+ * styles.css — single offline stylesheet for the UCAT study site.
+ * Clinical teal/green study-tool aesthetic. System fonts only (no CDN).
+ * Correct/incorrect/partial are conveyed by text + icon + shape, never colour alone.
+ */
+
+:root {
+  --bg: #f4f8f7;
+  --surface: #ffffff;
+  --text: #1a2422;
+  --ink: #1a2422;
+  --ink-soft: #4a5650;
+  --line: #e2e8e6;
+  --accent: #0f766e;        /* clinical teal */
+  --accent-dark: #0b5a54;
+  --accent-ink: #ffffff;
+  --correct: #1b6b3a;       /* AA-contrast green */
+  --correct-bg: #e6f4ec;
+  --incorrect: #9a2a2a;     /* AA-contrast red */
+  --incorrect-bg: #fbeaea;
+  --partial: #8a5a00;       /* amber for partial credit */
+  --partial-bg: #fef6e0;
+  --warn-bg: #fef6e0;
+  --warn-line: #d8b54a;
+  --radius: 8px;
+  --maxw: 900px;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 17px; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.55;
+}
+
+/* Skip link for keyboard users */
+.skip-link {
+  position: absolute; left: -999px; top: 0;
+  background: var(--accent); color: var(--accent-ink);
+  padding: 0.5rem 0.75rem; border-radius: 0 0 var(--radius) 0; z-index: 100;
+}
+.skip-link:focus { left: 0; }
+
+/* Visible focus everywhere */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, label:focus-within {
+  outline: 3px solid var(--accent-dark); outline-offset: 2px;
+}
+
+header.site-top { background: var(--surface); border-bottom: 1px solid var(--line); }
+.site-top .wrap { max-width: var(--maxw); margin: 0 auto; padding: 1rem 1.25rem; }
+.site-title { margin: 0; font-size: 1.4rem; color: var(--accent); }
+.site-title-link { color: inherit; text-decoration: none; }
+.site-title-link:hover { text-decoration: underline; }
+.site-subtitle { margin: 0.25rem 0 0; color: var(--ink-soft); font-size: 0.95rem; }
+@media (max-width: 400px) { .site-subtitle { display: none; } }
+
+/* Navigation */
+.site-nav { margin-top: 0.75rem; }
+.nav-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.nav-link {
+  display: inline-block; padding: 0.45rem 0.8rem; color: var(--accent);
+  text-decoration: none; border: 1px solid transparent; border-radius: var(--radius); font-weight: 600;
+}
+.nav-link:hover { background: #e3efed; }
+.nav-link[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
+
+main { max-width: var(--maxw); margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+h2 { color: var(--accent); margin-top: 0; }
+
+/* Storage banner (non-blocking) */
+.storage-banner {
+  background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: var(--radius);
+  padding: 0.75rem 1rem; margin: 0 auto 1rem; max-width: var(--maxw);
+  display: flex; align-items: center; gap: 1rem; font-size: 0.95rem;
+}
+.storage-banner-close {
+  margin-left: auto; border: 1px solid var(--warn-line); background: #fff;
+  border-radius: var(--radius); padding: 0.3rem 0.7rem; cursor: pointer;
+}
+
+/* Cards / panels */
+.passage-panel, .question-card, .score-report, .panel-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 1.1rem 1.25rem; margin-bottom: 1.1rem;
+}
+.passage-title { margin: 0 0 0.25rem; }
+.passage-genre { color: var(--ink-soft); font-size: 0.85rem; margin-bottom: 0.6rem; }
+.passage-body { margin: 0 0 0.7rem; }
+.scenario-panel { border-left: 5px solid var(--accent); }
+
+.question-heading { margin: 0 0 0.3rem; font-size: 1.05rem; color: var(--ink-soft); }
+/* Stems may carry newlines (QR data tables) — preserve them. */
+.question-stem { font-weight: 600; margin: 0 0 0.9rem; white-space: pre-wrap; }
+.interaction-hint { margin: 0 0 0.7rem; }
+
+/* MCQ options */
+.options { display: flex; flex-direction: column; gap: 0.5rem; }
+.option-row { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.6rem 0.75rem; transition: background 0.1s ease; }
+.option-label { display: flex; align-items: baseline; gap: 0.6rem; cursor: pointer; }
+.option-input { margin-top: 0.2rem; }
+.option-letter { font-weight: 700; color: var(--accent); min-width: 1.4rem; display: inline-block; }
+.option-text { flex: 1; }
+
+/* Revealed states — colour PLUS text marker PLUS border weight (not colour-only) */
+.option-row.is-correct, .yn-btn.is-correct, .rating-btn.is-correct, .ml-btn.is-correct {
+  background: var(--correct-bg); border-color: var(--correct);
+}
+.option-row.is-correct { border-left: 5px solid var(--correct); }
+.option-row.is-incorrect, .yn-btn.is-incorrect, .rating-btn.is-incorrect, .ml-btn.is-incorrect {
+  background: var(--incorrect-bg); border-color: var(--incorrect);
+}
+.option-row.is-incorrect { border-left: 5px solid var(--incorrect); }
+.option-marker { display: inline-block; margin-top: 0.4rem; font-weight: 700; font-size: 0.9rem; }
+.is-correct .option-marker { color: var(--correct); }
+.is-incorrect .option-marker { color: var(--incorrect); }
+.option-rationale { margin: 0.45rem 0 0; font-size: 0.95rem; color: var(--ink-soft); }
+
+/* Buttons */
+.btn { font: inherit; border-radius: var(--radius); padding: 0.55rem 1rem; border: 1px solid var(--accent); cursor: pointer; background: #fff; color: var(--accent); }
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.submit-answer { margin-top: 0.9rem; }
+
+/* Feedback / verdict */
+.feedback { margin-top: 1rem; border-top: 1px dashed var(--line); padding-top: 0.9rem; }
+.verdict { font-weight: 700; margin: 0 0 0.6rem; }
+.verdict-correct { color: var(--correct); }
+.verdict-incorrect { color: var(--incorrect); }
+.verdict-partial { color: var(--partial); }
+.solution-heading { margin: 0.6rem 0 0.3rem; }
+.worked-solution { margin: 0; color: var(--ink-soft); }
+
+/* ---- dragYesNo interaction ---- */
+.yn-list, .rating-list, .ml-list { display: flex; flex-direction: column; gap: 0.7rem; }
+.yn-row, .rating-row, .ml-row { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.7rem 0.85rem; background: #fbfdfc; }
+.yn-statement, .rating-item, .ml-option { margin: 0 0 0.5rem; font-weight: 600; }
+.yn-buttons, .ml-buttons { display: flex; gap: 0.5rem; }
+.yn-btn, .ml-btn { min-width: 4.5rem; }
+.yn-btn.is-selected, .ml-btn.is-selected, .rating-btn.is-selected {
+  background: var(--accent); color: var(--accent-ink); border-color: var(--accent-dark);
+}
+.yn-verdict, .rating-verdict { margin: 0.5rem 0 0; font-size: 0.9rem; font-weight: 600; }
+.yn-mark, .rating-mark, .ml-mark { font-weight: 800; }
+
+/* ---- ratingScale interaction ---- */
+.rating-scale { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.4rem; }
+@media (min-width: 620px) { .rating-scale { grid-template-columns: repeat(4, 1fr); } }
+.rating-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; text-align: left; }
+.rating-num { font-weight: 800; color: var(--accent); }
+.rating-btn.is-selected .rating-num { color: var(--accent-ink); }
+.rating-label-text { font-size: 0.82rem; }
+
+/* ---- mostLeast interaction ---- */
+.ml-most.is-selected { background: var(--correct); border-color: var(--correct); }
+.ml-least.is-selected { background: var(--incorrect); border-color: var(--incorrect); }
+
+/* Flag-for-review */
+.flag-btn { float: right; font-size: 0.85rem; padding: 0.3rem 0.7rem; }
+.flag-btn.is-flagged { background: var(--partial-bg); border-color: var(--warn-line); color: var(--partial); }
+.qb-item { position: relative; }
+.qb-item.is-cursor > div > .question-card { box-shadow: 0 0 0 3px var(--accent); }
+
+/* Score report */
+.score-headline { font-size: 1.1rem; font-weight: 600; }
+.score-band { font-weight: 700; }
+
+/* Bands table */
+.bands-table { border-collapse: collapse; width: 100%; }
+.bands-table caption { text-align: left; color: var(--ink-soft); margin-bottom: 0.4rem; }
+.bands-table th, .bands-table td { border: 1px solid var(--line); padding: 0.5rem 0.7rem; text-align: left; vertical-align: top; }
+.bands-table thead th { background: #e3efed; }
+
+/* Timer (tabular-nums; yellow warning state under 5:00) */
+.timer-display { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.2rem; color: var(--accent); }
+.timer-display.is-warn { color: var(--partial); background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: var(--radius); padding: 0.1rem 0.5rem; }
+
+/* Misc */
+.honesty-note { background: var(--warn-bg); border-left: 4px solid var(--warn-line); padding: 0.6rem 0.8rem; border-radius: 0 var(--radius) var(--radius) 0; }
+.muted { color: var(--ink-soft); }
+.small { font-size: 0.88rem; }
+.controls-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 0.6rem 0; }
+[hidden] { display: none !important; }
+h3 { color: var(--ink); }
+h4 { margin: 0.8rem 0 0.3rem; }
+code { background: #e3efed; padding: 0.05rem 0.3rem; border-radius: 4px; font-size: 0.9em; }
+
+/* Rich text blocks rendered from data (lesson HTML) */
+.rich :first-child { margin-top: 0; }
+.rich :last-child { margin-bottom: 0; }
+.rich h3 { font-size: 1.02rem; margin: 0.9rem 0 0.3rem; }
+.rich ul, .rich ol { padding-left: 1.4rem; }
+.rich li { margin: 0.25rem 0; }
+
+/* Generic layout helpers */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+@media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+.facts-list { margin: 0; padding-left: 1.1rem; }
+.facts-list li { margin: 0.25rem 0; }
+.how-to-list { padding-left: 1.3rem; }
+.how-to-list li { margin: 0.3rem 0; }
+
+/* Learn: two-pane layout */
+.learn-layout { display: grid; grid-template-columns: 250px 1fr; gap: 1.2rem; align-items: start; }
+@media (max-width: 760px) { .learn-layout { grid-template-columns: 1fr; } }
+.lesson-index { position: sticky; top: 0.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.6rem 0.7rem; max-height: 80vh; overflow: auto; }
+@media (max-width: 760px) { .lesson-index { position: static; max-height: none; } }
+.cluster-heading { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); margin: 0.8rem 0 0.3rem; }
+.cluster-heading:first-child { margin-top: 0; }
+.lesson-links { list-style: none; margin: 0 0 0.3rem; padding: 0; }
+.lesson-link { display: block; width: 100%; text-align: left; background: none; border: 1px solid transparent; border-radius: var(--radius); padding: 0.35rem 0.5rem; cursor: pointer; font: inherit; color: var(--accent); font-size: 0.92rem; }
+.lesson-link:hover { background: #e3efed; }
+.lesson-link[aria-current="true"] { background: var(--accent); color: var(--accent-ink); }
+.lesson-article { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.25rem; }
+.lesson-cluster-tag { margin: 0; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); }
+.lesson-title { margin: 0.1rem 0 0.6rem; color: var(--accent); }
+
+/* Filter bars */
+.filter-bar { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: end; margin: 0.6rem 0 1rem; }
+.field { display: flex; flex-direction: column; gap: 0.25rem; }
+.field-grow { flex: 1; min-width: 200px; }
+.field-actions { justify-content: end; }
+.field label { font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); }
+.field select, .field input[type="search"], .field input[type="text"] {
+  font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: var(--radius);
+  background: #fff; color: var(--ink); min-height: 2.4rem;
+}
+
+/* Mocks */
+.mock-card { display: flex; align-items: center; justify-content: space-between; gap: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.9rem 1.1rem; margin-bottom: 0.8rem; }
+.mock-card h3 { margin: 0 0 0.2rem; }
+.runner-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; position: sticky; top: 0; z-index: 5; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.7rem 1rem; margin-bottom: 1rem; }
+.runner-bar h3 { margin: 0; }
+.runner-bar-right { display: flex; align-items: center; gap: 0.8rem; }
+.section-end-btn { margin-top: 0.5rem; }
+.kbd-hint { font-size: 0.82rem; color: var(--ink-soft); }
+
+/* Floating calculator */
+.calc-panel {
+  position: fixed; right: 1rem; bottom: 1rem; z-index: 50; width: 230px;
+  background: var(--surface); border: 1px solid var(--accent-dark); border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.18); padding: 0.6rem;
+}
+.calc-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.4rem; }
+.calc-title { font-weight: 700; color: var(--accent); }
+.calc-close { border: 1px solid var(--line); background: #fff; border-radius: var(--radius); cursor: pointer; padding: 0.1rem 0.45rem; }
+.calc-display { font-variant-numeric: tabular-nums; text-align: right; font-size: 1.4rem; font-weight: 700; background: #f0f6f5; border: 1px solid var(--line); border-radius: var(--radius); padding: 0.35rem 0.5rem; margin-bottom: 0.5rem; min-height: 2.2rem; overflow: hidden; }
+.calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; }
+.calc-key { font: inherit; padding: 0.55rem 0; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; cursor: pointer; font-weight: 600; }
+.calc-key:hover { background: #e3efed; }
+.calc-op { background: var(--accent); color: var(--accent-ink); border-color: var(--accent-dark); }
+.calc-clear { color: var(--incorrect); }
+
+/* Sub-tabs */
+.subtabs { display: flex; flex-wrap: wrap; gap: 0.25rem; border-bottom: 2px solid var(--line); margin-bottom: 1rem; }
+.subtab { font: inherit; font-weight: 600; cursor: pointer; background: none; border: none; color: var(--ink-soft); padding: 0.5rem 0.85rem; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.subtab:hover { color: var(--accent); }
+.subtab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* Reference glossary */
+#glossary-list dt { font-weight: 700; color: var(--accent); margin-top: 0.6rem; }
+#glossary-list dd { margin: 0.1rem 0 0.3rem; }
+.faq-item { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 0.7rem; padding: 0 0.2rem; }
+.faq-item > summary { cursor: pointer; padding: 0.8rem 1rem; font-weight: 600; }
+
+/* Print stylesheet */
+@media print {
+  .site-nav, .storage-banner, .btn, .submit-answer, .controls-row, .filter-bar, .subtabs, .runner-bar, .calc-panel, .flag-btn { display: none !important; }
+  body { background: #fff; }
+  .passage-panel, .question-card, .score-report, .lesson-article { border-color: #000; }
+}
+
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-top">
+    <div class="wrap">
+      <h1 class="site-title"><a href="#home" class="site-title-link">UCAT Study Site</a></h1>
+      <p class="site-subtitle">Offline lessons, self-marking drills, a four-section timed mock runner, and progress tracking — all original practice written to the 2026 UCAT format. Scores shown are estimates.</p>
+      <div id="site-header"><!-- nav injected by nav.js --></div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============================ HOME ============================ -->
+    <section data-view-panel="home" aria-labelledby="home-h">
+      <h2 id="home-h">The UCAT at a glance</h2>
+      <div id="home-overview"><!-- overview injected --></div>
+
+      <div class="panel-card">
+        <h3>Exact format (2026)</h3>
+        <div id="home-format"><!-- format table injected --></div>
+      </div>
+
+      <div class="panel-card">
+        <h3>How to use this site</h3>
+        <ol class="how-to-list">
+          <li><strong>Start here</strong> — read the format above, then take the quick diagnostic below.</li>
+          <li><strong>Learn</strong> — work through the per-section orientation lessons.</li>
+          <li><strong>Practice</strong> — drill any section and question type with instant self-marking and worked solutions.</li>
+          <li><strong>Mocks</strong> — sit the four sections in order against the clock, then see an estimated score report.</li>
+          <li><strong>Progress</strong> — track marks and estimated scaled scores by section; export a backup any time.</li>
+          <li><strong>Reference</strong> — read the scoring explainer, search the glossary, and check the FAQ.</li>
+        </ol>
+        <div class="controls-row">
+          <a class="btn btn-primary" href="#practice">Go to Practice drills</a>
+          <a class="btn" href="#mocks">Try the Diagnostic Mini-Mock</a>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3>Quick diagnostic (1 sample question)</h3>
+        <p class="muted">Answer this to see a recommended starting point. (Original practice item — not a real UCAT question.)</p>
+        <div id="home-diagnostic"><!-- question injected --></div>
+        <p id="diagnostic-recommendation" class="honesty-note" hidden></p>
+      </div>
+
+      <p class="muted small" id="home-source-note"></p>
+    </section>
+
+    <!-- ============================ LEARN ============================ -->
+    <section data-view-panel="learn" aria-labelledby="learn-h" hidden>
+      <h2 id="learn-h">Learn — section orientations</h2>
+      <p class="muted">One orientation lesson per section to start. Phase 1–3 expand these into full skill lessons. Select a lesson to open it.</p>
+      <div class="learn-layout">
+        <nav class="lesson-index" aria-label="Lesson list">
+          <div id="lesson-index"><!-- lesson index injected --></div>
+        </nav>
+        <div class="lesson-detail" id="lesson-detail" aria-live="polite"><!-- selected lesson injected --></div>
+      </div>
+    </section>
+
+    <!-- ============================ PRACTICE ============================ -->
+    <section data-view-panel="practice" aria-labelledby="practice-h" hidden>
+      <h2 id="practice-h">Practice — drills</h2>
+      <p class="muted">Drill questions by section, type, and difficulty. Pick an answer and submit: the engine marks instantly and reveals why each option is right or wrong, plus a worked solution. The correct answer is not present on the page until you submit. A calculator is available for Decision Making and Quantitative Reasoning.</p>
+
+      <form class="filter-bar" id="practice-filters" aria-label="Drill filters">
+        <div class="field">
+          <label for="filter-section">Section</label>
+          <select id="filter-section" name="section">
+            <option value="all">All sections</option>
+            <option value="VR">Verbal Reasoning</option>
+            <option value="DM">Decision Making</option>
+            <option value="QR">Quantitative Reasoning</option>
+            <option value="SJ">Situational Judgement</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filter-type">Question type</label>
+          <select id="filter-type" name="type"><option value="all">All types</option></select>
+        </div>
+        <div class="field">
+          <label for="filter-difficulty">Difficulty</label>
+          <select id="filter-difficulty" name="difficulty">
+            <option value="all">All difficulties</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+        <div class="field field-actions">
+          <button type="submit" class="btn btn-primary" id="practice-start">Start drill</button>
+        </div>
+        <div class="field field-actions">
+          <button type="button" class="btn" id="practice-calc-toggle" hidden>Calculator</button>
+        </div>
+      </form>
+      <p id="practice-status" class="muted" aria-live="polite"></p>
+      <div id="practice-questions"><!-- drill questions injected --></div>
+    </section>
+
+    <!-- ============================ MOCKS ============================ -->
+    <section data-view-panel="mocks" aria-labelledby="mocks-h" hidden>
+      <h2 id="mocks-h">Mocks</h2>
+      <p class="muted">The four sections run in the real UCAT order — Verbal Reasoning, Decision Making, Quantitative Reasoning, Situational Judgement — each separately timed. When a section's timer reaches zero it locks automatically. After the last section you get an estimated score report. Keyboard shortcuts: Alt+N next, Alt+P previous, Alt+F flag, Alt+C calculator, A–E select an option.</p>
+      <div id="mock-list"><!-- mock cards injected --></div>
+
+      <div id="mock-runner" hidden>
+        <div class="runner-bar">
+          <div>
+            <h3 id="mock-runner-title">Mock</h3>
+            <p class="muted" id="mock-phase-label"></p>
+          </div>
+          <div class="runner-bar-right">
+            <span id="mock-timer" class="timer-display" aria-live="polite"></span>
+            <button type="button" id="mock-calc-toggle" class="btn" hidden>Calculator</button>
+            <button type="button" id="mock-quit" class="btn">Quit mock</button>
+          </div>
+        </div>
+        <div id="mock-questions"><!-- section questions injected --></div>
+        <div id="mock-report" aria-live="polite"><!-- estimated score report injected --></div>
+      </div>
+    </section>
+
+    <!-- ============================ PROGRESS ============================ -->
+    <section data-view-panel="progress" aria-labelledby="progress-h" hidden>
+      <h2 id="progress-h">Progress</h2>
+      <p id="storage-status" class="muted">Detecting storage…</p>
+      <p class="honesty-note small">Every scaled score and band here is an estimate from a fixed approximation — not an official UCAT result.</p>
+
+      <div class="grid-2">
+        <div class="panel-card">
+          <h3>Overall</h3>
+          <div id="progress-overall"><!-- summary injected --></div>
+        </div>
+        <div class="panel-card">
+          <h3>Mocks taken</h3>
+          <div id="progress-mocks"><!-- mock history injected --></div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3>Estimated performance by section</h3>
+        <div id="progress-bysection"><!-- per-section table injected --></div>
+      </div>
+
+      <div class="panel-card">
+        <h3>Backup &amp; restore</h3>
+        <p class="muted">For automatic saving across reloads, open this site in Chrome, Edge, or Firefox. Safari over <code>file://</code> may not persist — use <strong>Export progress</strong> to keep a copy.</p>
+        <div class="controls-row">
+          <button type="button" id="export-progress" class="btn btn-primary">Export progress</button>
+          <label class="btn" for="import-progress">Import progress
+            <input type="file" id="import-progress" accept="application/json,.json" hidden>
+          </label>
+          <button type="button" id="reset-progress" class="btn">Reset progress</button>
+        </div>
+        <p id="import-status" class="muted" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ============================ REFERENCE ============================ -->
+    <section data-view-panel="reference" aria-labelledby="reference-h" hidden>
+      <h2 id="reference-h">Reference</h2>
+
+      <div class="subtabs" role="tablist" aria-label="Reference sections">
+        <button type="button" class="subtab" role="tab" data-ref-tab="scoring" aria-selected="true">Scoring</button>
+        <button type="button" class="subtab" role="tab" data-ref-tab="glossary" aria-selected="false">Glossary</button>
+        <button type="button" class="subtab" role="tab" data-ref-tab="faq" aria-selected="false">FAQ</button>
+      </div>
+
+      <div class="subtab-panel" data-ref-panel="scoring">
+        <div id="scoring-content" class="panel-card"><!-- scoring explainer injected --></div>
+      </div>
+
+      <div class="subtab-panel" data-ref-panel="glossary" hidden>
+        <div class="filter-bar">
+          <div class="field field-grow">
+            <label for="glossary-search">Search the glossary</label>
+            <input type="search" id="glossary-search" placeholder="e.g. scaled score, syllogism, band…" autocomplete="off">
+          </div>
+        </div>
+        <p id="glossary-count" class="muted" aria-live="polite"></p>
+        <dl id="glossary-list"><!-- glossary injected --></dl>
+      </div>
+
+      <div class="subtab-panel" data-ref-panel="faq" hidden>
+        <div id="faq-list"><!-- faq injected --></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Engine load order: loader FIRST, then PRODUCTION data (order = data/manifest.js),
+       then engine modules, then bootstrap. -->
+  <script>
+/*
+ * loader.js — initialises window.UCAT_DATA BEFORE any data script runs.
+ *
+ * Phase 0 / data-as-JS delivery model (mirrors the LNAT study-site loader):
+ *   - Creates every expected bucket so data files can safely .push(...) / assign.
+ *   - Holds an expected-bucket manifest.
+ *   - Exposes UCAT_DATA.assertBuckets(): raises a VISIBLE console.error if any
+ *     manifest bucket is missing/undefined, so silently-missing data is caught.
+ *
+ * No fetch, no imports, no CDN. Works over file:// and under a Node sandbox
+ * (used by tools/validate.js). This script MUST be the first UCAT script on a page.
+ */
+(function (root) {
+  "use strict";
+
+  // Expected buckets. Array buckets start as []; object buckets as {}.
+  // The manifest covers EVERY production bucket a data file writes to, so a
+  // silently-missing data <script> is caught by assertBuckets().
+  var ARRAY_BUCKETS = [
+    "passages",   // VR reading passages
+    "questions",  // unified question objects (all sections/interactions)
+    "scenarios",  // SJ scenarios
+    "mocks",      // mock-exam definitions
+    "lessons",    // per-section lesson modules
+    "schedule",   // study-plan entries
+    "glossary",   // reference.js: vocabulary / reasoning terms
+    "faq"         // reference.js: common student questions
+  ];
+  // Object buckets. `reference` is the canonical SCHEMA §1 container; reference.js
+  // also exposes scoring/orientation as standalone objects for the engine.
+  var OBJECT_BUCKETS = ["reference", "orientation", "scoring"];
+
+  // If a previous script already created UCAT_DATA, reuse it (idempotent).
+  var DATA = root.UCAT_DATA || {};
+
+  ARRAY_BUCKETS.forEach(function (b) {
+    if (!Array.isArray(DATA[b])) DATA[b] = [];
+  });
+  OBJECT_BUCKETS.forEach(function (b) {
+    if (!DATA[b] || typeof DATA[b] !== "object") DATA[b] = {};
+  });
+
+  // Manifest of every bucket the engine expects to exist after data load.
+  DATA.__manifest = ARRAY_BUCKETS.concat(OBJECT_BUCKETS);
+
+  /**
+   * assertBuckets — verify every manifest bucket is present and of the right
+   * shape. Returns true when clean; on any problem logs a single visible
+   * console.error listing the missing buckets and returns false.
+   */
+  DATA.assertBuckets = function assertBuckets() {
+    var missing = [];
+    ARRAY_BUCKETS.forEach(function (b) {
+      if (!Array.isArray(DATA[b])) missing.push(b + " (expected array)");
+    });
+    OBJECT_BUCKETS.forEach(function (b) {
+      if (!DATA[b] || typeof DATA[b] !== "object" || Array.isArray(DATA[b])) {
+        missing.push(b + " (expected object)");
+      }
+    });
+    if (missing.length) {
+      (root.console || { error: function () {} }).error(
+        "[UCAT] Data manifest assertion FAILED — missing/invalid bucket(s): " +
+          missing.join(", ") +
+          ". A data <script> may have failed to load."
+      );
+      return false;
+    }
+    return true;
+  };
+
+  root.UCAT_DATA = DATA;
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+
+  <!-- Production data (order = data/manifest.js). -->
+  <script>
+/*
+ * vr.js — Verbal Reasoning SEED questions (Phase 0).
+ *
+ * Authors its own passages (vr-p-NNN) and 2 SEED items proving both VR engines:
+ *   - tfct       (True / False / Can't Tell — 3 options, mcq)
+ *   - bestAnswer (4 options, mcq)
+ *
+ * Real VR is 44 questions / 22 minutes, calculator NOT available. Items are
+ * answerable from the passage ALONE with no outside knowledge. All items are
+ * source:"Original — written to UCAT 2026 format".
+ *
+ * Delivery model: pushes into buckets that loader.js created on window.UCAT_DATA.
+ * Must load AFTER loader.js. English only.
+ */
+(function (root) {
+  "use strict";
+
+  var DATA = root.UCAT_DATA;
+  if (!DATA) {
+    (root.console || { error: function () {} }).error(
+      "[UCAT] vr.js loaded before loader.js — window.UCAT_DATA is missing."
+    );
+    return;
+  }
+
+  var SRC = "Original — written to UCAT 2026 format";
+
+  /* ---- PASSAGE ---------------------------------------------------------- */
+  DATA.passages.push({
+    id: "vr-p-001",
+    title: "The Quiet Spread of the Coffee House",
+    body:
+      "The first coffee houses appeared in the Ottoman cities of the sixteenth " +
+      "century and reached London by the 1650s. Within a few decades they had " +
+      "become fixtures of urban life. For the price of a single penny — which is " +
+      "why they were nicknamed 'penny universities' — a customer could sit for " +
+      "hours, read the newspapers provided, and join whatever conversation was " +
+      "underway. Unlike taverns, which served alcohol and were associated with " +
+      "disorder, coffee houses kept patrons alert and talkative, and they drew a " +
+      "mixed clientele of merchants, writers, and men of science.\n\n" +
+      "Because news circulated so freely in them, particular houses became known " +
+      "for particular trades. Marine insurers gathered at one; stock-jobbers at " +
+      "another. The institution that became Lloyd's of London began as a coffee " +
+      "house whose owner collected shipping news for his customers. Critics " +
+      "complained that the houses bred idleness and rumour, and the Crown briefly " +
+      "tried to suppress them in 1675, but the attempt collapsed within days under " +
+      "public objection. What the coffee house offered was not merely a drink but " +
+      "a place where information could be exchanged cheaply, and that, more than " +
+      "the novelty of the beverage, explains why it endured.",
+    source: SRC
+  });
+
+  /* ---- Q1: tfct (3 options) --------------------------------------------- */
+  DATA.questions.push({
+    id: "vr-0001",
+    section: "VR",
+    type: "tfct",
+    interaction: "mcq",
+    passageId: "vr-p-001",
+    stem:
+      "Statement: The Crown's attempt to suppress coffee houses in 1675 failed " +
+      "because of public objection.",
+    options: ["True", "False", "Can't Tell"],
+    answerIndex: 0,
+    perOptionRationale: [
+      "Correct. The passage states the 1675 attempt to suppress them 'collapsed within days under public objection', which directly supports the statement.",
+      "Incorrect. The passage does not say the attempt succeeded or failed for some other reason; it explicitly attributes the collapse to public objection.",
+      "Incorrect. The cause is stated in the passage, so the statement can be judged true rather than left undecided."
+    ],
+    marks: 1,
+    workedSolution:
+      "Locate the 1675 suppression. The passage says the attempt 'collapsed within " +
+      "days under public objection'. 'Collapsed' = failed; 'under public objection' " +
+      "= because of public objection. The statement matches the text exactly, so it is True.",
+    difficulty: "easy",
+    source: SRC
+  });
+
+  /* ---- Q2: bestAnswer (4 options) --------------------------------------- */
+  DATA.questions.push({
+    id: "vr-0002",
+    section: "VR",
+    type: "bestAnswer",
+    interaction: "mcq",
+    passageId: "vr-p-001",
+    stem: "Which of the following best expresses the main point of the passage?",
+    options: [
+      "Coffee houses endured because they provided a cheap place to exchange information, not merely because coffee was new.",
+      "Coffee houses were more respectable than taverns because they did not serve alcohol.",
+      "Lloyd's of London proves that coffee houses were essential to the insurance industry.",
+      "The Crown was right to regard coffee houses as places that bred idleness and rumour."
+    ],
+    answerIndex: 0,
+    perOptionRationale: [
+      "Correct. The final sentence states the houses offered 'not merely a drink but a place where information could be exchanged cheaply, and that … explains why it endured' — the passage's central claim.",
+      "Incorrect. The tavern contrast is a supporting detail used to explain the houses' character, not the overall point.",
+      "Incorrect. Lloyd's is one illustrative example; the passage does not claim coffee houses were 'essential' to insurance.",
+      "Incorrect. The author reports the 'idleness and rumour' charge as a critics' complaint and does not endorse it."
+    ],
+    marks: 1,
+    workedSolution:
+      "A main-point answer must cover the whole passage and match its emphasis. The " +
+      "closing sentence makes the thesis explicit: cheap information exchange, more " +
+      "than the novelty of coffee, explains the institution's endurance. Option A " +
+      "restates exactly that. B and D are sub-points or misattributed views; C " +
+      "overstates a single example.",
+    difficulty: "medium",
+    source: SRC
+  });
+
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+  <script>
+/*
+ * dm.js — Decision Making SEED questions (Phase 0).
+ *
+ * Proves every DM engine path with 6 SEED items:
+ *   - syllogism      (dragYesNo, marks:2)
+ *   - logicPuzzle    (mcq, 4 options)
+ *   - venn           (mcq, 4 options, numeric — carries `check`)
+ *   - probability    (mcq, 4 options, numeric — carries `check` fraction)
+ *   - evalArgument   (mcq, 4 options)
+ *   - interpretInfo  (dragYesNo, marks:2)
+ *
+ * Real DM is 35 questions / 37 minutes, calculator AVAILABLE. dragYesNo items
+ * score up to 2 marks (1 for partially correct). Numeric items include a `check`
+ * object so tools/validate.js can independently RECOMPUTE the stored answer.
+ * All items source:"Original — written to UCAT 2026 format".
+ *
+ * Delivery model: pushes into window.UCAT_DATA (created by loader.js).
+ */
+(function (root) {
+  "use strict";
+
+  var DATA = root.UCAT_DATA;
+  if (!DATA) {
+    (root.console || { error: function () {} }).error(
+      "[UCAT] dm.js loaded before loader.js — window.UCAT_DATA is missing."
+    );
+    return;
+  }
+
+  var SRC = "Original — written to UCAT 2026 format";
+
+  /* ---- syllogism (dragYesNo) -------------------------------------------- */
+  DATA.questions.push({
+    id: "dm-0001",
+    section: "DM",
+    type: "syllogism",
+    interaction: "dragYesNo",
+    stem:
+      "All registered nurses at the clinic are trained in phlebotomy. Some staff " +
+      "at the clinic are registered nurses. No receptionist is a registered nurse. " +
+      "Decide whether each conclusion follows logically from these statements.",
+    statements: [
+      "Some staff at the clinic are trained in phlebotomy.",
+      "All staff at the clinic are trained in phlebotomy.",
+      "No receptionist at the clinic is trained in phlebotomy.",
+      "Some registered nurses at the clinic are staff."
+    ],
+    answerKey: [true, false, false, true],
+    marks: 2,
+    workedSolution:
+      "S1 follows: some staff are nurses, and all nurses are phlebotomy-trained, so " +
+      "some staff are trained — Yes. S2 does not: only the nurse subset is known to be " +
+      "trained, not all staff — No. S3 does not: nurses being excluded from receptionists " +
+      "says nothing about whether a receptionist could be trained another way — No. S4 " +
+      "follows: 'some staff are nurses' converts to 'some nurses are staff' — Yes.",
+    difficulty: "medium",
+    source: SRC
+  });
+
+  /* ---- logicPuzzle (mcq) ------------------------------------------------ */
+  DATA.questions.push({
+    id: "dm-0002",
+    section: "DM",
+    type: "logicPuzzle",
+    interaction: "mcq",
+    stem:
+      "Four doctors — P, Q, R, S — are on call on four consecutive days, Monday to " +
+      "Thursday, one per day. Q is on call the day immediately before R. P is on " +
+      "call on Thursday. S is not on call on Monday. Who is on call on Monday?",
+    options: ["P", "Q", "R", "S"],
+    answerIndex: 1,
+    perOptionRationale: [
+      "Incorrect. P is fixed on Thursday, so P cannot be on Monday.",
+      "Correct. With P on Thursday and S not on Monday, Monday must be Q or R; since Q is immediately before R, the only arrangement is Q–Mon, R–Tue, S–Wed, P–Thu.",
+      "Incorrect. R must immediately follow Q, so R cannot be first (Monday).",
+      "Incorrect. The clue explicitly states S is not on call on Monday."
+    ],
+    marks: 1,
+    workedSolution:
+      "P = Thursday (given). S ≠ Monday (given), so Monday is Q or R. The Q-immediately-" +
+      "before-R block cannot start with R, and it must fit in Mon–Wed (P takes Thu). " +
+      "Placing Q–Mon, R–Tue leaves S–Wed, which satisfies every clue. So Monday is Q.",
+    difficulty: "medium",
+    source: SRC
+  });
+
+  /* ---- venn (mcq, numeric with check) ----------------------------------- */
+  DATA.questions.push({
+    id: "dm-0003",
+    section: "DM",
+    type: "venn",
+    interaction: "mcq",
+    stem:
+      "In a survey of 120 students, 70 study Biology, 50 study Chemistry, and 25 " +
+      "study both. How many students study NEITHER Biology nor Chemistry?",
+    options: ["25", "20", "45", "30"],
+    answerIndex: 0,
+    perOptionRationale: [
+      "Correct. Biology-or-Chemistry = 70 + 50 − 25 = 95; neither = 120 − 95 = 25.",
+      "Incorrect. 20 omits the double-counted overlap; subtracting 25 twice understates the union.",
+      "Incorrect. 45 is the Biology-only count (70 − 25), not the 'neither' count.",
+      "Incorrect. 30 forgets to add back nothing and miscounts the union as 90."
+    ],
+    marks: 1,
+    workedSolution:
+      "Union via inclusion–exclusion: |B ∪ C| = |B| + |C| − |B ∩ C| = 70 + 50 − 25 = 95. " +
+      "Neither = total − union = 120 − 95 = 25.",
+    difficulty: "easy",
+    source: SRC,
+    check: { kind: "expr", expr: "120 - (70 + 50 - 25)", format: "int" }
+  });
+
+  /* ---- probability (mcq, numeric with check fraction) ------------------- */
+  DATA.questions.push({
+    id: "dm-0004",
+    section: "DM",
+    type: "probability",
+    interaction: "mcq",
+    stem:
+      "A bag holds 4 red, 5 blue, and 3 green counters. One counter is drawn at " +
+      "random. What is the probability that it is green?",
+    options: ["1/6", "1/4", "3/5", "1/3"],
+    answerIndex: 1,
+    perOptionRationale: [
+      "Incorrect. 1/6 would require 2 green out of 12, but there are 3 green.",
+      "Correct. There are 3 green out of 4 + 5 + 3 = 12 counters: 3/12 reduces to 1/4.",
+      "Incorrect. 3/5 ignores the red counters and treats the bag as 5 counters.",
+      "Incorrect. 1/3 would require 4 green out of 12, but there are only 3."
+    ],
+    marks: 1,
+    workedSolution:
+      "Total counters = 4 + 5 + 3 = 12. Green = 3. P(green) = 3/12, which reduces to 1/4.",
+    difficulty: "easy",
+    source: SRC,
+    check: { kind: "fraction", num: 3, den: 12 }
+  });
+
+  /* ---- evalArgument (mcq) ----------------------------------------------- */
+  DATA.questions.push({
+    id: "dm-0005",
+    section: "DM",
+    type: "evalArgument",
+    interaction: "mcq",
+    stem:
+      "\"The city should ban cars from the centre. After the seafront road was " +
+      "closed to traffic last year, the air quality monitor there recorded lower " +
+      "pollution.\" Which is the STRONGEST argument that this reasoning is flawed?",
+    options: [
+      "The improvement at one monitor on a closed road does not show that a centre-wide ban would improve air quality across the whole centre.",
+      "Cars are a convenient way for shoppers to reach the city centre.",
+      "Air quality is also affected by factory emissions and the weather.",
+      "Other cities that banned cars saw their air quality improve."
+    ],
+    answerIndex: 0,
+    perOptionRationale: [
+      "Correct. It identifies the hasty generalisation: a single closed road's monitor cannot be extrapolated to a centre-wide policy, which is exactly the inferential leap the argument makes.",
+      "Incorrect. Shopper convenience is a cost-of-the-policy point, not a flaw in the evidence-to-conclusion reasoning.",
+      "Incorrect. While true, it weakens the data only generally; it does not pinpoint the specific over-generalisation in the argument.",
+      "Incorrect. This would strengthen, not undermine, the case for a ban."
+    ],
+    marks: 1,
+    workedSolution:
+      "The argument generalises from one road's monitor to the whole centre. The " +
+      "strongest objection names that gap directly (option A). B raises a separate " +
+      "cost; C is a true but weaker point about other factors; D supports the argument.",
+    difficulty: "medium",
+    source: SRC
+  });
+
+  /* ---- interpretInfo (dragYesNo) ---------------------------------------- */
+  DATA.questions.push({
+    id: "dm-0006",
+    section: "DM",
+    type: "interpretInfo",
+    interaction: "dragYesNo",
+    stem:
+      "A clinic recorded 200 appointments in March: 120 were routine check-ups, 50 " +
+      "were follow-ups, and the rest were urgent. 30% of the urgent appointments " +
+      "were with children. Decide whether each statement can be concluded from this " +
+      "information.",
+    statements: [
+      "There were 30 urgent appointments in March.",
+      "9 of the urgent appointments were with children.",
+      "More than half of all March appointments were routine check-ups.",
+      "There were fewer follow-up appointments than urgent appointments."
+    ],
+    answerKey: [true, true, true, false],
+    marks: 2,
+    workedSolution:
+      "Urgent = 200 − 120 − 50 = 30, so S1 is Yes. Children = 30% of 30 = 9, so S2 is " +
+      "Yes. Routine 120 of 200 = 60%, which is more than half, so S3 is Yes. Follow-ups " +
+      "(50) versus urgent (30): 50 is greater than 30, so it is NOT true that there were " +
+      "fewer follow-ups than urgent — S4 is No.",
+    difficulty: "medium",
+    source: SRC
+  });
+
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+  <script>
+/*
+ * qr.js — Quantitative Reasoning SEED questions (Phase 0).
+ *
+ * 2 qrData MCQs (5 options each, calculator AVAILABLE) sharing one small data
+ * table embedded in the stem. Both carry a `check` object so tools/validate.js
+ * can independently RECOMPUTE the stored numeric answer.
+ *
+ * Real QR is 36 questions / 26 minutes; QR MCQs have 5 options. No negative
+ * marking. All items source:"Original — written to UCAT 2026 format".
+ *
+ * Delivery model: pushes into window.UCAT_DATA (created by loader.js).
+ */
+(function (root) {
+  "use strict";
+
+  var DATA = root.UCAT_DATA;
+  if (!DATA) {
+    (root.console || { error: function () {} }).error(
+      "[UCAT] qr.js loaded before loader.js — window.UCAT_DATA is missing."
+    );
+    return;
+  }
+
+  var SRC = "Original — written to UCAT 2026 format";
+
+  // Shared data table, rendered as plain text inside each stem so the items are
+  // self-contained over file:// (no external assets). Phase 1+ may move shared
+  // tables into a richer table widget; the seed keeps it inline.
+  var TABLE =
+    "Monthly visitor numbers at the Riverside Museum:\n" +
+    "  January: 8,000   February: 9,000   March: 12,000   April: 15,000\n";
+
+  /* ---- Q1: percentage change (Jan -> Mar) ------------------------------- */
+  DATA.questions.push({
+    id: "qr-0001",
+    section: "QR",
+    type: "qrData",
+    interaction: "mcq",
+    stem:
+      TABLE +
+      "\nBy what percentage did visitor numbers increase from January to March?",
+    options: ["25%", "33.3%", "40%", "50%", "66.7%"],
+    answerIndex: 3,
+    perOptionRationale: [
+      "Incorrect. 25% would be an increase of 2,000 on 8,000, but the rise was 4,000.",
+      "Incorrect. 33.3% treats 12,000 as the base; percentage change uses the starting value, 8,000.",
+      "Incorrect. 40% corresponds to a rise of 3,200 on 8,000, not 4,000.",
+      "Correct. Increase = 12,000 − 8,000 = 4,000; as a percentage of January's 8,000 that is 4,000 / 8,000 = 50%.",
+      "Incorrect. 66.7% would be a rise of about 5,333 on 8,000."
+    ],
+    marks: 1,
+    workedSolution:
+      "Percentage increase = (new − old) / old × 100 = (12,000 − 8,000) / 8,000 × 100 " +
+      "= 4,000 / 8,000 × 100 = 50%.",
+    difficulty: "easy",
+    source: SRC,
+    check: { kind: "expr", expr: "(12000 - 8000) / 8000 * 100", format: "percent1" }
+  });
+
+  /* ---- Q2: mean of the four months -------------------------------------- */
+  DATA.questions.push({
+    id: "qr-0002",
+    section: "QR",
+    type: "qrData",
+    interaction: "mcq",
+    stem:
+      TABLE +
+      "\nWhat was the mean (average) number of visitors per month over the four " +
+      "months shown?",
+    options: ["10,000", "11,000", "11,500", "12,000", "44,000"],
+    answerIndex: 1,
+    perOptionRationale: [
+      "Incorrect. 10,000 is below the true mean; it ignores the larger March and April figures.",
+      "Correct. Total = 8,000 + 9,000 + 12,000 + 15,000 = 44,000; divided by 4 months = 11,000.",
+      "Incorrect. 11,500 over-counts; the total is 44,000, and 44,000 ÷ 4 = 11,000, not 11,500.",
+      "Incorrect. 12,000 is March's figure, not the four-month average.",
+      "Incorrect. 44,000 is the total across all four months, not the mean."
+    ],
+    marks: 1,
+    workedSolution:
+      "Mean = sum ÷ count. Sum = 8,000 + 9,000 + 12,000 + 15,000 = 44,000. There are 4 " +
+      "months, so mean = 44,000 ÷ 4 = 11,000.",
+    difficulty: "easy",
+    source: SRC,
+    check: { kind: "expr", expr: "(8000 + 9000 + 12000 + 15000) / 4", format: "int" }
+  });
+
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+  <script>
+/*
+ * sj-scenarios.js — Situational Judgement SEED scenarios (Phase 0).
+ *
+ * Authors the SJ scenario(s) referenced by data/questions/sj.js. Loads BEFORE
+ * sj.js so scenarioId references resolve. All content is grounded in everyday
+ * medical-school / clinical-team ethics (consent, honesty, patient safety,
+ * professionalism) at a level a pre-clinical applicant can reason about.
+ *
+ * source:"Original — written to UCAT 2026 format". Delivery model: pushes into
+ * window.UCAT_DATA.scenarios (created by loader.js).
+ */
+(function (root) {
+  "use strict";
+
+  var DATA = root.UCAT_DATA;
+  if (!DATA) {
+    (root.console || { error: function () {} }).error(
+      "[UCAT] sj-scenarios.js loaded before loader.js — window.UCAT_DATA is missing."
+    );
+    return;
+  }
+
+  var SRC = "Original — written to UCAT 2026 format";
+
+  DATA.scenarios.push({
+    id: "sj-s-001",
+    context:
+      "Priya is a first-year medical student on a hospital placement. While walking " +
+      "through the ward she notices that a junior colleague, Sam, has left a " +
+      "computer logged in to a patient records system and stepped away to take a " +
+      "personal phone call. Several patients and visitors are nearby, and the " +
+      "screen is visible to them.",
+    source: SRC
+  });
+
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+  <script>
+/*
+ * sj.js — Situational Judgement SEED questions (Phase 0).
+ *
+ * 3 SEED items proving every SJ engine path, all under scenario sj-s-001:
+ *   - sjAppropriate (ratingScale, scale "appropriateness")
+ *   - sjImportant   (ratingScale, scale "importance")
+ *   - sjMostLeast   (mostLeast — pick MOST and LEAST appropriate of 3)
+ *
+ * Real SJ is 69 questions / 26 minutes, reported as Band 1–4 (separate from the
+ * scaled cognitive sections). No calculator. ratingScale items use the fixed
+ * 4-point wording (see data/SCHEMA.md §4.2); adjacent answers earn partial credit.
+ * Loads AFTER sj-scenarios.js. source:"Original — written to UCAT 2026 format".
+ *
+ * Delivery model: pushes into window.UCAT_DATA.questions (created by loader.js).
+ */
+(function (root) {
+  "use strict";
+
+  var DATA = root.UCAT_DATA;
+  if (!DATA) {
+    (root.console || { error: function () {} }).error(
+      "[UCAT] sj.js loaded before loader.js — window.UCAT_DATA is missing."
+    );
+    return;
+  }
+
+  var SRC = "Original — written to UCAT 2026 format";
+
+  /* ---- sjAppropriate (ratingScale: appropriateness) --------------------- */
+  // Scale indices: 0 very appropriate, 1 appropriate-not-ideal,
+  //                2 inappropriate-not-awful, 3 very inappropriate.
+  DATA.questions.push({
+    id: "sj-0001",
+    section: "SJ",
+    type: "sjAppropriate",
+    interaction: "ratingScale",
+    scenarioId: "sj-s-001",
+    stem:
+      "How appropriate is each of the following responses by Priya in this situation?",
+    items: [
+      "Lock or log out of the unattended computer so the records are no longer visible, then mention it to Sam when he returns.",
+      "Walk past and do nothing, assuming it is not her responsibility as a first-year student.",
+      "Loudly tell the nearby patients and visitors that a colleague has broken the rules.",
+      "Sit down at the open record and read through the patient's notes out of curiosity."
+    ],
+    scale: "appropriateness",
+    ratingKey: [0, 3, 3, 3],
+    marks: 1,
+    workedSolution:
+      "Protecting patient confidentiality immediately, then raising it discreetly with " +
+      "Sam, is very appropriate (0). Doing nothing leaves records exposed — very " +
+      "inappropriate (3). Publicly shaming a colleague to patients breaches " +
+      "professionalism and confidentiality — very inappropriate (3). Reading the notes " +
+      "out of curiosity is an unjustified breach of confidentiality — very " +
+      "inappropriate (3).",
+    difficulty: "easy",
+    source: SRC
+  });
+
+  /* ---- sjImportant (ratingScale: importance) ---------------------------- */
+  // Scale indices: 0 very important, 1 important,
+  //                2 of minor importance, 3 not important at all.
+  DATA.questions.push({
+    id: "sj-0002",
+    section: "SJ",
+    type: "sjImportant",
+    interaction: "ratingScale",
+    scenarioId: "sj-s-001",
+    stem:
+      "How important is each of the following considerations for Priya when deciding " +
+      "how to respond?",
+    items: [
+      "Whether the patient records on screen are visible to people who should not see them.",
+      "Whether acting now will protect the confidentiality of the patients whose data is exposed.",
+      "Whether intervening might briefly embarrass Sam in front of others.",
+      "Whether Priya personally likes Sam."
+    ],
+    scale: "importance",
+    ratingKey: [0, 0, 2, 3],
+    marks: 1,
+    workedSolution:
+      "The exposure of confidential records is the core safety/ethics issue — very " +
+      "important (0). Protecting the patients' confidentiality by acting now is the " +
+      "purpose of any response — very important (0). Sam's momentary embarrassment is a " +
+      "minor consideration that should not block protecting data — of minor importance " +
+      "(2). Whether Priya likes Sam is irrelevant to the professional duty — not " +
+      "important at all (3).",
+    difficulty: "easy",
+    source: SRC
+  });
+
+  /* ---- sjMostLeast (mostLeast) ------------------------------------------ */
+  DATA.questions.push({
+    id: "sj-0003",
+    section: "SJ",
+    type: "sjMostLeast",
+    interaction: "mostLeast",
+    scenarioId: "sj-s-001",
+    stem:
+      "Priya decides she must do something immediately. Of the three options below, " +
+      "which is the MOST appropriate and which is the LEAST appropriate first action?",
+    options: [
+      "Discreetly lock the computer screen so the records are no longer visible.",
+      "Find Sam and quietly ask him to come back and secure his login.",
+      "Take a photo of the exposed screen to report the breach later."
+    ],
+    mostIndex: 0,
+    leastIndex: 2,
+    marks: 1,
+    workedSolution:
+      "The immediate priority is to stop the confidentiality breach. Locking the screen " +
+      "(option 1) achieves that instantly with no further harm — MOST appropriate. " +
+      "Fetching Sam (option 2) is reasonable but slower and leaves the data exposed " +
+      "meanwhile. Photographing the exposed records (option 3) creates a second, " +
+      "uncontrolled copy of confidential data and does nothing to stop the exposure — " +
+      "LEAST appropriate.",
+    difficulty: "medium",
+    source: SRC
+  });
+
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+  <script>
+/*
+ * mock-01.js — SEED "Diagnostic Mini-Mock" (Phase 0).
+ *
+ * A deliberately TINY mock whose only job is to prove the four-section timed
+ * runner end-to-end. It references a handful of the seed question ids per
+ * section (it authors NO new content). Flagged `sample: true` so the validator
+ * skips the full-length count check (VR 44 / DM 35 / QR 36 / SJ 69) gracefully.
+ *
+ * Full-length mocks (3 of them) arrive in Phase 4 — see the plan doc.
+ *
+ * Mock shape (SCHEMA §4.5). Delivery model: pushes into window.UCAT_DATA.mocks.
+ */
+(function (root) {
+  "use strict";
+
+  var DATA = root.UCAT_DATA;
+  if (!DATA) {
+    (root.console || { error: function () {} }).error(
+      "[UCAT] mock-01.js loaded before loader.js — window.UCAT_DATA is missing."
+    );
+    return;
+  }
+
+  DATA.mocks.push({
+    id: "mock-01",
+    name: "Diagnostic Mini-Mock",
+    sections: {
+      VR: ["vr-0001", "vr-0002"],
+      DM: ["dm-0001", "dm-0002", "dm-0003"],
+      QR: ["qr-0001", "qr-0002"],
+      SJ: ["sj-0001", "sj-0002", "sj-0003"]
+    },
+    sample: true
+  });
+
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+  <script>
+/*
+ * lessons.js — SEED lesson stubs (Phase 0): one per UCAT section.
+ *
+ * Each lesson is a short orientation to its section that the Learn view renders
+ * as HTML. Phase 1–3 expand these into full skill lessons (see the plan doc).
+ *
+ * Lesson shape (SCHEMA §4.6): { id, section, title, html, skillTags:[] }.
+ * Delivery model: pushes into window.UCAT_DATA.lessons (created by loader.js).
+ */
+(function (root) {
+  "use strict";
+
+  var DATA = root.UCAT_DATA;
+  if (!DATA) {
+    (root.console || { error: function () {} }).error(
+      "[UCAT] lessons.js loaded before loader.js — window.UCAT_DATA is missing."
+    );
+    return;
+  }
+
+  DATA.lessons.push(
+    {
+      id: "lesson-vr-overview",
+      section: "VR",
+      title: "Verbal Reasoning — orientation",
+      html:
+        "<p><strong>Verbal Reasoning</strong> gives you 44 questions in 22 minutes — " +
+        "roughly 30 seconds each — across reading passages. There is no calculator " +
+        "and no outside knowledge: every answer is decided by the text in front of " +
+        "you.</p>" +
+        "<p>Two question styles appear in this seed build:</p>" +
+        "<ul>" +
+        "<li><strong>True / False / Can't Tell</strong> — judge a statement against " +
+        "the passage. Choose <em>Can't Tell</em> only when the passage neither " +
+        "confirms nor contradicts the statement.</li>" +
+        "<li><strong>Best-answer</strong> — pick the option best supported by the " +
+        "passage (main idea, inference, author's view).</li>" +
+        "</ul>" +
+        "<p><strong>Pace tip:</strong> skim the passage for structure first, then " +
+        "let each question send you back to the exact sentence that settles it.</p>",
+      skillTags: ["tfct", "bestAnswer", "skimming", "pacing"]
+    },
+    {
+      id: "lesson-dm-overview",
+      section: "DM",
+      title: "Decision Making — orientation",
+      html:
+        "<p><strong>Decision Making</strong> gives you 35 questions in 37 minutes and " +
+        "<em>does</em> provide an on-screen calculator. Question formats include " +
+        "syllogisms, logic puzzles, Venn/set problems, probability, evaluating " +
+        "arguments, and interpreting information.</p>" +
+        "<p>Some items are <strong>drag Yes/No</strong>: you judge several statements " +
+        "and these score up to <strong>2 marks</strong> (1 for a partially correct " +
+        "set). The rest are standard 4-option multiple choice.</p>" +
+        "<p><strong>Tip:</strong> for syllogisms, accept a conclusion only if it must " +
+        "be true given the statements — not merely if it could be true.</p>",
+      skillTags: ["syllogism", "logicPuzzle", "venn", "probability", "evalArgument", "interpretInfo"]
+    },
+    {
+      id: "lesson-qr-overview",
+      section: "QR",
+      title: "Quantitative Reasoning — orientation",
+      html:
+        "<p><strong>Quantitative Reasoning</strong> gives you 36 questions in 26 " +
+        "minutes with an on-screen calculator. Questions are data-driven: tables, " +
+        "charts, and short scenarios. <strong>QR multiple-choice items have 5 " +
+        "options.</strong></p>" +
+        "<p>The maths is GCSE-level — percentages, ratios, rates, averages — but the " +
+        "pressure is time and careful reading of the data. There is no negative " +
+        "marking, so never leave a question blank.</p>" +
+        "<p><strong>Tip:</strong> identify the base value before computing any " +
+        "percentage change; mixing up the base is the most common error.</p>",
+      skillTags: ["qrData", "percentages", "averages", "rates"]
+    },
+    {
+      id: "lesson-sj-overview",
+      section: "SJ",
+      title: "Situational Judgement — orientation",
+      html:
+        "<p><strong>Situational Judgement</strong> gives you 69 questions in 26 " +
+        "minutes. It is reported as a <strong>Band (1–4)</strong>, separately from " +
+        "the scaled cognitive sections, and there is no calculator.</p>" +
+        "<p>You rate responses or considerations on a fixed 4-point scale " +
+        "(appropriateness or importance), or pick the most and least appropriate " +
+        "actions. Adjacent answers earn partial credit, so a near-miss still scores.</p>" +
+        "<p><strong>Tip:</strong> reason from professional principles — patient " +
+        "safety, honesty, confidentiality, and respect — rather than from what feels " +
+        "personally convenient.</p>",
+      skillTags: ["sjAppropriate", "sjImportant", "sjMostLeast", "ethics", "professionalism"]
+    }
+  );
+
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+  <script>
+/*
+ * schedule.js — study-plan stub (Phase 0).
+ *
+ * A short, concrete week-by-week plan the Schedule view renders. Phase 1+ may
+ * expand it; the seed proves the renderer and gives the learner a real starting
+ * structure. Each entry: { week, theme, goals:[], focus:[] }.
+ *
+ * Delivery model: pushes into window.UCAT_DATA.schedule (created by loader.js).
+ */
+(function (root) {
+  "use strict";
+
+  var DATA = root.UCAT_DATA;
+  if (!DATA) {
+    (root.console || { error: function () {} }).error(
+      "[UCAT] schedule.js loaded before loader.js — window.UCAT_DATA is missing."
+    );
+    return;
+  }
+
+  DATA.schedule.push(
+    {
+      week: 1,
+      theme: "Orientation & diagnostics",
+      goals: [
+        "Read the Reference scoring explainer and the 'no past papers' note.",
+        "Sit the Diagnostic Mini-Mock to feel all four section timers."
+      ],
+      focus: ["VR", "DM", "QR", "SJ"]
+    },
+    {
+      week: 2,
+      theme: "Verbal Reasoning fundamentals",
+      goals: [
+        "Work the VR lesson and drill True/False/Can't Tell vs best-answer.",
+        "Practise reading for structure under a 30-second-per-question pace."
+      ],
+      focus: ["VR"]
+    },
+    {
+      week: 3,
+      theme: "Decision Making fundamentals",
+      goals: [
+        "Drill syllogisms and interpreting-information (drag Yes/No) items.",
+        "Get fluent with the on-screen calculator on Venn and probability items."
+      ],
+      focus: ["DM"]
+    },
+    {
+      week: 4,
+      theme: "Quantitative Reasoning fundamentals",
+      goals: [
+        "Drill data-table questions; always identify the base before a % change.",
+        "Build speed on percentages, ratios, rates, and averages."
+      ],
+      focus: ["QR"]
+    },
+    {
+      week: 5,
+      theme: "Situational Judgement & full mocks",
+      goals: [
+        "Practise appropriateness, importance, and most/least items from principles.",
+        "Sit timed mocks across all four sections and review every item."
+      ],
+      focus: ["SJ", "VR", "DM", "QR"]
+    }
+  );
+
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+  <script>
+/*
+ * reference.js — UCAT study-site reference data (Phase 0).
+ *
+ * Populates four reference sub-buckets on window.UCAT_DATA:
+ *   orientation — what the UCAT is, exact section format, 2026 timeline note
+ *   scoring     — the scoring explainer (scaled-estimate mapping + SJ bands +
+ *                 the "no past papers / estimates only" honesty note)
+ *   glossary    — vocabulary / reasoning terms
+ *   faq         — common student questions with grounded answers
+ *
+ * IMPORTANT: every scaled score / band this site shows is an ESTIMATE. UCAT's
+ * real scaling is undisclosed and it publishes no past papers. Re-verify all
+ * dates, fees, and section details at the official UCAT website before registering.
+ *
+ * Delivery model: loads AFTER loader.js. Assigns/pushes into window.UCAT_DATA.
+ */
+(function (root) {
+  "use strict";
+
+  var DATA = root.UCAT_DATA;
+  if (!DATA) {
+    (root.console || { error: function () {} }).error(
+      "[UCAT] reference.js loaded before loader.js — window.UCAT_DATA is missing."
+    );
+    return;
+  }
+
+  /* Defensive bucket init — safe whether loader.js pre-created these or not. */
+  DATA.orientation = DATA.orientation || {};
+  DATA.scoring     = DATA.scoring     || {};
+  DATA.glossary    = DATA.glossary    || [];
+  DATA.faq         = DATA.faq         || [];
+  DATA.reference   = DATA.reference   || {};
+
+  /* ====================================================================== *
+   * 1. ORIENTATION                                                         *
+   * ====================================================================== */
+  DATA.orientation = {
+    _sourceNote:
+      "Section names, question counts, and timings reflect the UCAT 2026 format. " +
+      "Re-verify all dates, fees, and details at the official UCAT website before you register.",
+
+    overview:
+      "The UCAT (University Clinical Aptitude Test) is a computer-based admissions " +
+      "test used by many UK and international medical and dental schools. It does not " +
+      "test scientific knowledge; it assesses verbal reasoning, decision making, " +
+      "quantitative reasoning, and situational judgement. Abstract Reasoning was " +
+      "removed from the test in 2025 and is not included.",
+
+    format: {
+      order: ["VR", "DM", "QR", "SJ"],
+      sections: [
+        { code: "VR", name: "Verbal Reasoning",      questions: 44, minutes: 22, calculator: false, note: "Reading passages. True/False/Can't Tell items have 3 options." },
+        { code: "DM", name: "Decision Making",        questions: 35, minutes: 37, calculator: true,  note: "Syllogisms, logic, Venn, probability, arguments. Drag Yes/No items score up to 2 marks." },
+        { code: "QR", name: "Quantitative Reasoning", questions: 36, minutes: 26, calculator: true,  note: "Data tables and charts. QR multiple-choice items have 5 options." },
+        { code: "SJ", name: "Situational Judgement",  questions: 69, minutes: 26, calculator: false, note: "Rate appropriateness/importance or pick most/least. Reported as a Band, 1–4." }
+      ],
+      negativeMarking: false,
+      negativeMarkingNote: "There is no negative marking in any section — always attempt every question."
+    },
+
+    timelineNote:
+      "The UCAT is normally sat in the summer/early autumn of the year before entry. " +
+      "Booking, test, and results windows change each cycle — confirm the current " +
+      "dates on the official UCAT website."
+  };
+
+  /* ====================================================================== *
+   * 2. SCORING EXPLAINER (with the mandatory honesty note)                 *
+   * ====================================================================== */
+  DATA.scoring = {
+    headline: "How UCAT scoring works — and what this site estimates",
+
+    official:
+      "Each cognitive section (Verbal Reasoning, Decision Making, Quantitative " +
+      "Reasoning) is scaled to a score between 300 and 900, and the three are summed " +
+      "for a total between 900 and 2700. Situational Judgement is reported separately " +
+      "as a Band from 1 (best) to 4. There is no negative marking anywhere.",
+
+    estimateDisclaimer:
+      "UCAT does NOT publish the exact conversion from raw marks to scaled scores. " +
+      "Every scaled score and band shown in this site is an ESTIMATE produced by a " +
+      "transparent, fixed approximation, for practice feedback only — it is not a " +
+      "prediction of an official result.",
+
+    cognitiveMapping:
+      "Estimated scaled score = 300 + (marks earned ÷ marks available) × 600, " +
+      "clamped to 300–900. So 0% maps to 300, 100% maps to 900, and the scale is " +
+      "linear in between. The estimated total is the sum of the three cognitive " +
+      "estimates (900–2700).",
+
+    sjMapping: [
+      { band: "Band 1 (estimated)", rule: "≥ 85% of SJ marks earned", meaning: "Judgement very similar to the panel of experts." },
+      { band: "Band 2 (estimated)", rule: "65–84% of SJ marks earned", meaning: "Good, with some differences from the experts." },
+      { band: "Band 3 (estimated)", rule: "45–64% of SJ marks earned", meaning: "Moderate; several differences from the experts." },
+      { band: "Band 4 (estimated)", rule: "< 45% of SJ marks earned",  meaning: "Large differences from the experts." }
+    ],
+
+    noPastPapers:
+      "The UCAT publishes no past papers; these are original practice questions " +
+      "written to the 2026 format.",
+
+    sourceNote:
+      "Scaling thresholds here are an explicit approximation of UCAT's published band " +
+      "descriptors, not an official conversion. Re-verify section details at the " +
+      "official UCAT website before you register."
+  };
+
+  /* ====================================================================== *
+   * 3. GLOSSARY                                                            *
+   * ====================================================================== */
+  DATA.glossary.push(
+    { term: "Scaled score", definition: "A cognitive-section score from 300 to 900. In this site it is always an estimate, since UCAT does not publish its conversion." },
+    { term: "Band (SJ)", definition: "Situational Judgement is reported as Band 1 (best) to Band 4, separately from the scaled cognitive sections." },
+    { term: "Can't Tell", definition: "In True/False/Can't Tell items, the response chosen when the passage neither confirms nor contradicts the statement." },
+    { term: "Syllogism", definition: "A logical argument where a conclusion is drawn from given statements; accept it only if it must be true, not merely could be true." },
+    { term: "Inclusion–exclusion", definition: "For two sets, |A ∪ B| = |A| + |B| − |A ∩ B|; used to avoid double-counting overlaps in Venn problems." },
+    { term: "Percentage change", definition: "(new − old) ÷ old × 100. The base is the ORIGINAL value; using the new value is the most common error." },
+    { term: "Partial credit", definition: "On drag Yes/No (DM) and rating-scale (SJ) items, a partly-correct answer still earns some marks rather than zero." },
+    { term: "No negative marking", definition: "Wrong answers do not lose marks on the UCAT, so you should never leave a question blank." }
+  );
+
+  /* ====================================================================== *
+   * 4. FAQ                                                                 *
+   * ====================================================================== */
+  DATA.faq.push(
+    {
+      question: "Are the scores this site shows my real UCAT score?",
+      answer:
+        "No. UCAT does not release its raw-to-scaled conversion, so every scaled " +
+        "score and band here is an estimate from a fixed, documented approximation. " +
+        "Use it to track progress, not to predict an official result."
+    },
+    {
+      question: "Why is there no Abstract Reasoning section?",
+      answer:
+        "Abstract Reasoning was removed from the UCAT in 2025. The current test has " +
+        "four sections: Verbal Reasoning, Decision Making, Quantitative Reasoning, " +
+        "and Situational Judgement."
+    },
+    {
+      question: "Where can I use the calculator?",
+      answer:
+        "Only in Decision Making and Quantitative Reasoning. Verbal Reasoning and " +
+        "Situational Judgement do not provide a calculator."
+    },
+    {
+      question: "Are these real past UCAT questions?",
+      answer:
+        "No. The UCAT publishes no past papers. Every question in this site is " +
+        "original practice written to the 2026 UCAT format."
+    },
+    {
+      question: "Is there negative marking?",
+      answer:
+        "No. There is no negative marking in any section, so always attempt every " +
+        "question — even a guess can only help."
+    }
+  );
+
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+
+  <!-- Engine modules + bootstrap. engine.js before interactions.js (shared _el). -->
+  <script>
+/*
+ * engine.js — MCQ renderer: render a question, let the user pick, self-mark on
+ * submit, then reveal correctness + per-option rationale + worked solution.
+ *
+ * Generalised from the LNAT engine for the unified UCAT question object:
+ *   - variable option count (3 for tfct, 4 for most, 5 for qrData);
+ *   - works for VR best-answer/T-F-CT and DM/QR MCQ items.
+ *
+ * CRITICAL (answer privacy): the correct answer must NOT be present in the
+ * rendered DOM / accessibility tree before submission. We therefore:
+ *   - render options as plain radios with NO correctness hint and NO rationale;
+ *   - keep answerIndex / perOptionRationale / workedSolution only in the closure,
+ *     never written to the DOM until the user submits.
+ * Feedback uses colour + shape + text (never colour alone).
+ *
+ * No external dependencies; works over file://. Exposes window.UCATEngine.
+ */
+(function (root) {
+  "use strict";
+
+  var LETTERS = ["A", "B", "C", "D", "E"];
+
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        if (k === "class") node.className = attrs[k];
+        else if (k === "text") node.textContent = attrs[k];
+        else if (k === "html") node.innerHTML = attrs[k];
+        else node.setAttribute(k, attrs[k]);
+      });
+    }
+    (children || []).forEach(function (c) {
+      if (c) node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    });
+    return node;
+  }
+
+  /**
+   * buildPassagePanel — build the reading-passage panel for a passage object.
+   * @param {Object} passage  passage object (id, title, body)
+   * @returns {HTMLElement}
+   */
+  function buildPassagePanel(passage) {
+    var panel = el("div", { class: "passage-panel", "aria-label": "Reading passage: " + passage.title }, [
+      el("h3", { class: "passage-title", text: passage.title }),
+      el("div", { class: "passage-genre", text: "Original practice passage — written to UCAT 2026 format" })
+    ]);
+    String(passage.body).split(/\n\n+/).forEach(function (para) {
+      panel.appendChild(el("p", { class: "passage-body", text: para }));
+    });
+    return panel;
+  }
+
+  /**
+   * renderQuestion — mount a self-marking MCQ into `container`.
+   *
+   * @param {HTMLElement} container  target element (cleared before render)
+   * @param {Object} question        a question object with interaction === "mcq"
+   * @param {Object} [opts]
+   *   @param {Object} [opts.passage]     passage object to show above the question
+   *   @param {Boolean} [opts.skipPassage] when true, do NOT render opts.passage
+   *   @param {Function} [opts.onSubmit]  called (result, question) where result =
+   *     { correct:boolean, chosenIndex:number, earned:number, marks:number }
+   *   @param {Number} [opts.index]       1-based display index, e.g. "Question 3"
+   *   @param {String} [opts.sectionLabel] optional label shown by the heading
+   * @returns {Object} controller { isSubmitted(), getChosenIndex(), _choose, _submit }
+   */
+  function renderQuestion(container, question, opts) {
+    opts = opts || {};
+    container.innerHTML = "";
+
+    var submitted = false;
+    var chosenIndex = -1;
+    var inputs = [];
+    var options = question.options || [];
+    var marks = typeof question.marks === "number" ? question.marks : 1;
+
+    if (opts.passage && !opts.skipPassage) {
+      container.appendChild(buildPassagePanel(opts.passage));
+    }
+
+    var card = el("section", { class: "question-card", "data-question-id": question.id });
+
+    var heading = opts.index ? "Question " + opts.index : "Question";
+    if (opts.sectionLabel) heading = opts.sectionLabel + " · " + heading;
+    card.appendChild(el("h3", { class: "question-heading", text: heading }));
+    // Stem may contain newlines (QR data tables); preserve them with a pre-wrap class.
+    card.appendChild(el("p", { class: "question-stem", text: question.stem }));
+
+    // Radiogroup. No correctness data is attached here (answer privacy).
+    var group = el("div", { class: "options", role: "radiogroup", "aria-label": "Answer options" });
+    var groupName = "opt-" + question.id;
+
+    var submitBtn = el("button", {
+      type: "button",
+      class: "btn btn-primary submit-answer",
+      text: "Submit answer",
+      disabled: "disabled"
+    });
+
+    options.forEach(function (optText, i) {
+      var inputId = groupName + "-" + i;
+      var input = el("input", {
+        type: "radio",
+        name: groupName,
+        id: inputId,
+        value: String(i),
+        class: "option-input"
+      });
+      var label = el("label", { class: "option-label", "for": inputId }, [
+        el("span", { class: "option-letter", text: LETTERS[i] || String(i + 1) }),
+        el("span", { class: "option-text", text: optText })
+      ]);
+      input.addEventListener("change", function () {
+        chosenIndex = i;
+        submitBtn.disabled = false;
+      });
+      inputs.push(input);
+      group.appendChild(el("div", { class: "option-row" }, [input, label]));
+    });
+    card.appendChild(group);
+
+    var feedback = el("div", { class: "feedback", "aria-live": "polite", hidden: "hidden" });
+
+    submitBtn.addEventListener("click", function () {
+      if (submitted || chosenIndex < 0) return;
+      submitted = true;
+      submitBtn.disabled = true;
+      inputs.forEach(function (inp) { inp.disabled = true; });
+      reveal();
+      if (typeof opts.onSubmit === "function") {
+        var correct = chosenIndex === question.answerIndex;
+        opts.onSubmit({
+          correct: correct,
+          chosenIndex: chosenIndex,
+          earned: correct ? marks : 0,
+          marks: marks
+        }, question);
+      }
+    });
+
+    card.appendChild(submitBtn);
+    card.appendChild(feedback);
+    container.appendChild(card);
+
+    // reveal — injects correctness + rationale + worked solution ONLY now.
+    function reveal() {
+      var correct = chosenIndex === question.answerIndex;
+      var rows = group.querySelectorAll(".option-row");
+      for (var i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        var isKey = i === question.answerIndex;
+        var isChosen = i === chosenIndex;
+        if (isKey) row.classList.add("is-correct");
+        if (isChosen && !isKey) row.classList.add("is-incorrect");
+        var tag = "";
+        if (isKey) tag = "✓ Correct answer";
+        else if (isChosen) tag = "✗ Your answer";
+        if (tag) row.appendChild(el("span", { class: "option-marker", text: tag }));
+        if (question.perOptionRationale && question.perOptionRationale[i]) {
+          row.appendChild(el("p", { class: "option-rationale", text: question.perOptionRationale[i] }));
+        }
+      }
+
+      feedback.hidden = false;
+      var L = LETTERS[chosenIndex] || String(chosenIndex + 1);
+      var LK = LETTERS[question.answerIndex] || String(question.answerIndex + 1);
+      feedback.appendChild(el("p", {
+        class: correct ? "verdict verdict-correct" : "verdict verdict-incorrect",
+        text: correct
+          ? "Correct. You chose " + L + "."
+          : "Incorrect. You chose " + L + "; the answer is " + LK + "."
+      }));
+      feedback.appendChild(el("h4", { class: "solution-heading", text: "Worked solution" }));
+      feedback.appendChild(el("p", { class: "worked-solution", text: question.workedSolution }));
+    }
+
+    return {
+      isSubmitted: function () { return submitted; },
+      getChosenIndex: function () { return chosenIndex; },
+      _choose: function (i) {
+        if (inputs[i]) { inputs[i].checked = true; chosenIndex = i; submitBtn.disabled = false; }
+      },
+      _submit: function () { submitBtn.click(); }
+    };
+  }
+
+  root.UCATEngine = {
+    renderQuestion: renderQuestion,
+    buildPassagePanel: buildPassagePanel,
+    LETTERS: LETTERS,
+    _el: el
+  };
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+  <script>
+/*
+ * interactions.js — the three non-MCQ UCAT interaction renderers:
+ *   - dragYesNo   (DM syllogism / interpretInfo): assign Yes or No to each
+ *                 statement; scores up to 2 marks, 1 if partially correct.
+ *   - ratingScale (SJ appropriateness / importance): assign one of 4 fixed scale
+ *                 buttons per item; an adjacent (±1) answer earns partial credit.
+ *   - mostLeast   (SJ): pick the MOST and the LEAST appropriate of 3 options.
+ *
+ * All three follow the engine.js contract: the answer key is NEVER in the DOM
+ * before submit; on submit they reveal colour + shape + text feedback and call
+ *   opts.onSubmit({ correct, earned, marks }, question)
+ * with `earned` = marks awarded (partial credit included).
+ *
+ * No dependencies; works over file://. Reuses UCATEngine._el when present.
+ * Exposes window.UCATInteractions.
+ */
+(function (root) {
+  "use strict";
+
+  var E = (root.UCATEngine && root.UCATEngine._el) ? root.UCATEngine._el : function (tag, attrs, children) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else if (k === "html") n.innerHTML = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) {
+      if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    });
+    return n;
+  };
+
+  // Fixed 4-point scale wording (SCHEMA §4.2). Order = scale index 0..3.
+  var SCALE_LABELS = {
+    appropriateness: [
+      "A very appropriate thing to do",
+      "Appropriate, but not ideal",
+      "Inappropriate, but not awful",
+      "A very inappropriate thing to do"
+    ],
+    importance: [
+      "Very important",
+      "Important",
+      "Of minor importance",
+      "Not important at all"
+    ]
+  };
+
+  function questionShell(container, question, opts) {
+    container.innerHTML = "";
+    var card = E("section", { class: "question-card", "data-question-id": question.id });
+    var heading = opts.index ? "Question " + opts.index : "Question";
+    if (opts.sectionLabel) heading = opts.sectionLabel + " · " + heading;
+    card.appendChild(E("h3", { class: "question-heading", text: heading }));
+    card.appendChild(E("p", { class: "question-stem", text: question.stem }));
+    container.appendChild(card);
+    return card;
+  }
+
+  function appendWorkedSolution(card, question, correct, summary) {
+    var feedback = E("div", { class: "feedback", "aria-live": "polite" });
+    feedback.appendChild(E("p", {
+      class: correct ? "verdict verdict-correct" : "verdict verdict-incorrect",
+      text: summary
+    }));
+    feedback.appendChild(E("h4", { class: "solution-heading", text: "Worked solution" }));
+    feedback.appendChild(E("p", { class: "worked-solution", text: question.workedSolution }));
+    card.appendChild(feedback);
+  }
+
+  /* ====================================================================== *
+   * dragYesNo — Yes/No per statement, up to 2 marks (1 partial).           *
+   * "Drag or tap" framing: each statement has Yes / No toggle buttons. The  *
+   * choice is stored only in the closure until submit (answer privacy).     *
+   * ====================================================================== */
+  function renderDragYesNo(container, question, opts) {
+    opts = opts || {};
+    var card = questionShell(container, question, opts);
+    var statements = question.statements || [];
+    var key = question.answerKey || [];
+    var marks = typeof question.marks === "number" ? question.marks : 2;
+    var chosen = statements.map(function () { return null; }); // true=Yes,false=No
+    var submitted = false;
+
+    card.appendChild(E("p", { class: "interaction-hint muted small",
+      text: "Mark each statement Yes (follows / can be concluded) or No. Up to " + marks +
+            " marks; a partly-correct set scores " + (marks - 1) + "." }));
+
+    var list = E("div", { class: "yn-list", role: "group", "aria-label": "Statements to judge" });
+    var rows = [];
+    statements.forEach(function (text, i) {
+      var row = E("div", { class: "yn-row" });
+      var label = E("p", { class: "yn-statement", text: text });
+      var btns = E("div", { class: "yn-buttons" });
+      var yesBtn = E("button", { type: "button", class: "btn yn-btn yn-yes", "aria-pressed": "false", text: "Yes" });
+      var noBtn = E("button", { type: "button", class: "btn yn-btn yn-no", "aria-pressed": "false", text: "No" });
+      function pick(val) {
+        if (submitted) return;
+        chosen[i] = val;
+        yesBtn.setAttribute("aria-pressed", val === true ? "true" : "false");
+        noBtn.setAttribute("aria-pressed", val === false ? "true" : "false");
+        yesBtn.classList.toggle("is-selected", val === true);
+        noBtn.classList.toggle("is-selected", val === false);
+        maybeEnableSubmit();
+      }
+      yesBtn.addEventListener("click", function () { pick(true); });
+      noBtn.addEventListener("click", function () { pick(false); });
+      btns.appendChild(yesBtn);
+      btns.appendChild(noBtn);
+      row.appendChild(label);
+      row.appendChild(btns);
+      list.appendChild(row);
+      rows.push({ row: row, yesBtn: yesBtn, noBtn: noBtn });
+    });
+    card.appendChild(list);
+
+    var submitBtn = E("button", { type: "button", class: "btn btn-primary submit-answer", text: "Submit answer", disabled: "disabled" });
+    function maybeEnableSubmit() {
+      var all = chosen.every(function (c) { return c !== null; });
+      submitBtn.disabled = !all;
+    }
+    submitBtn.addEventListener("click", function () {
+      if (submitted) return;
+      submitted = true;
+      submitBtn.disabled = true;
+
+      var correctCount = 0;
+      rows.forEach(function (r, i) {
+        var isRight = chosen[i] === key[i];
+        if (isRight) correctCount += 1;
+        r.yesBtn.disabled = true;
+        r.noBtn.disabled = true;
+        // Mark the correct button and flag the chosen-but-wrong one (colour+shape+text).
+        var rightBtn = key[i] === true ? r.yesBtn : r.noBtn;
+        rightBtn.classList.add("is-correct");
+        rightBtn.appendChild(E("span", { class: "yn-mark", text: " ✓" }));
+        if (!isRight) {
+          var pickedBtn = chosen[i] === true ? r.yesBtn : r.noBtn;
+          pickedBtn.classList.add("is-incorrect");
+          pickedBtn.appendChild(E("span", { class: "yn-mark", text: " ✗" }));
+        }
+        r.row.appendChild(E("p", { class: "yn-verdict " + (isRight ? "verdict-correct" : "verdict-incorrect"), text: isRight ? "Correct" : "Should be " + (key[i] ? "Yes" : "No") }));
+      });
+
+      var all = correctCount === statements.length;
+      // Up to `marks`; 1 for partially correct (>=1 right but not all); else 0.
+      var earned = all ? marks : (correctCount >= 1 ? marks - 1 : 0);
+      var summary = (all ? "All correct" : correctCount + " of " + statements.length + " correct") +
+        " — " + earned + " / " + marks + " mark" + (marks === 1 ? "" : "s") + ".";
+      appendWorkedSolution(card, question, all, summary);
+
+      if (typeof opts.onSubmit === "function") {
+        opts.onSubmit({ correct: all, earned: earned, marks: marks }, question);
+      }
+    });
+    card.appendChild(submitBtn);
+
+    return {
+      isSubmitted: function () { return submitted; },
+      _choose: function (arr) { (arr || []).forEach(function (v, i) { if (rows[i]) { chosen[i] = v; } }); maybeEnableSubmit(); },
+      _submit: function () { submitBtn.click(); }
+    };
+  }
+
+  /* ====================================================================== *
+   * ratingScale — assign one of 4 fixed scale buttons per item.            *
+   * Per item: exact = full share, adjacent (±1) = half share (partial).    *
+   * `earned`/`marks` are normalised so the item is worth question.marks.   *
+   * ====================================================================== */
+  function renderRatingScale(container, question, opts) {
+    opts = opts || {};
+    var card = questionShell(container, question, opts);
+    var items = question.items || [];
+    var labels = SCALE_LABELS[question.scale] || SCALE_LABELS.appropriateness;
+    var key = question.ratingKey || [];
+    var marks = typeof question.marks === "number" ? question.marks : 1;
+    var chosen = items.map(function () { return null; });
+    var submitted = false;
+
+    card.appendChild(E("p", { class: "interaction-hint muted small",
+      text: "Rate each statement on the " + question.scale + " scale. An adjacent rating earns partial credit." }));
+
+    var list = E("div", { class: "rating-list", role: "group", "aria-label": "Items to rate" });
+    var rows = [];
+    items.forEach(function (text, i) {
+      var row = E("div", { class: "rating-row" });
+      row.appendChild(E("p", { class: "rating-item", text: text }));
+      var scaleWrap = E("div", { class: "rating-scale", role: "radiogroup", "aria-label": "Rating for: " + text });
+      var btns = [];
+      labels.forEach(function (label, s) {
+        var btn = E("button", { type: "button", class: "btn rating-btn", "aria-pressed": "false", "data-scale": String(s) }, [
+          E("span", { class: "rating-num", text: String(s + 1) }),
+          E("span", { class: "rating-label-text", text: label })
+        ]);
+        btn.addEventListener("click", function () {
+          if (submitted) return;
+          chosen[i] = s;
+          btns.forEach(function (b, bi) {
+            var on = bi === s;
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+            b.classList.toggle("is-selected", on);
+          });
+          maybeEnableSubmit();
+        });
+        btns.push(btn);
+        scaleWrap.appendChild(btn);
+      });
+      row.appendChild(scaleWrap);
+      list.appendChild(row);
+      rows.push({ row: row, btns: btns });
+    });
+    card.appendChild(list);
+
+    var submitBtn = E("button", { type: "button", class: "btn btn-primary submit-answer", text: "Submit answer", disabled: "disabled" });
+    function maybeEnableSubmit() {
+      submitBtn.disabled = !chosen.every(function (c) { return c !== null; });
+    }
+    submitBtn.addEventListener("click", function () {
+      if (submitted) return;
+      submitted = true;
+      submitBtn.disabled = true;
+
+      var share = marks / items.length; // each item's contribution to the item's marks
+      var earned = 0;
+      var fullCount = 0;
+      rows.forEach(function (r, i) {
+        var want = key[i];
+        var got = chosen[i];
+        var dist = Math.abs(got - want);
+        var itemEarned = dist === 0 ? share : (dist === 1 ? share / 2 : 0);
+        if (dist === 0) fullCount += 1;
+        earned += itemEarned;
+        r.btns.forEach(function (b, s) {
+          b.disabled = true;
+          if (s === want) { b.classList.add("is-correct"); b.appendChild(E("span", { class: "rating-mark", text: " ✓" })); }
+          else if (s === got) { b.classList.add("is-incorrect"); b.appendChild(E("span", { class: "rating-mark", text: " ✗" })); }
+        });
+        var verdict = dist === 0 ? "Correct" : (dist === 1 ? "Adjacent — partial credit" : "Incorrect");
+        r.row.appendChild(E("p", { class: "rating-verdict " + (dist === 0 ? "verdict-correct" : (dist === 1 ? "verdict-partial" : "verdict-incorrect")),
+          text: verdict + " (answer: " + labels[want] + ")" }));
+      });
+      earned = Math.round(earned * 100) / 100;
+      var all = fullCount === items.length;
+      var summary = fullCount + " of " + items.length + " exactly correct — " +
+        earned + " / " + marks + " mark" + (marks === 1 ? "" : "s") + " (adjacent ratings earn partial credit).";
+      appendWorkedSolution(card, question, all, summary);
+
+      if (typeof opts.onSubmit === "function") {
+        opts.onSubmit({ correct: all, earned: earned, marks: marks }, question);
+      }
+    });
+    card.appendChild(submitBtn);
+
+    return {
+      isSubmitted: function () { return submitted; },
+      _choose: function (arr) { (arr || []).forEach(function (v, i) { if (rows[i]) chosen[i] = v; }); maybeEnableSubmit(); },
+      _submit: function () { submitBtn.click(); }
+    };
+  }
+
+  /* ====================================================================== *
+   * mostLeast — pick MOST and LEAST appropriate of 3 options.              *
+   * Full marks only if BOTH are correct (UCAT-style). No answer in DOM      *
+   * until submit.                                                           *
+   * ====================================================================== */
+  function renderMostLeast(container, question, opts) {
+    opts = opts || {};
+    var card = questionShell(container, question, opts);
+    var options = question.options || [];
+    var marks = typeof question.marks === "number" ? question.marks : 1;
+    var mostPick = null, leastPick = null;
+    var submitted = false;
+
+    card.appendChild(E("p", { class: "interaction-hint muted small",
+      text: "Choose the MOST appropriate and the LEAST appropriate action. Full marks require both." }));
+
+    var list = E("div", { class: "ml-list", role: "group", "aria-label": "Options" });
+    var rows = [];
+    options.forEach(function (text, i) {
+      var row = E("div", { class: "ml-row" });
+      row.appendChild(E("p", { class: "ml-option", text: text }));
+      var btns = E("div", { class: "ml-buttons" });
+      var mostBtn = E("button", { type: "button", class: "btn ml-btn ml-most", "aria-pressed": "false", text: "Most" });
+      var leastBtn = E("button", { type: "button", class: "btn ml-btn ml-least", "aria-pressed": "false", text: "Least" });
+      mostBtn.addEventListener("click", function () {
+        if (submitted) return;
+        mostPick = (mostPick === i) ? null : i;
+        if (leastPick === i) leastPick = null; // a row can't be both
+        refresh();
+      });
+      leastBtn.addEventListener("click", function () {
+        if (submitted) return;
+        leastPick = (leastPick === i) ? null : i;
+        if (mostPick === i) mostPick = null;
+        refresh();
+      });
+      btns.appendChild(mostBtn);
+      btns.appendChild(leastBtn);
+      row.appendChild(btns);
+      list.appendChild(row);
+      rows.push({ row: row, mostBtn: mostBtn, leastBtn: leastBtn });
+    });
+    card.appendChild(list);
+
+    var submitBtn = E("button", { type: "button", class: "btn btn-primary submit-answer", text: "Submit answer", disabled: "disabled" });
+
+    function refresh() {
+      rows.forEach(function (r, i) {
+        var isMost = mostPick === i, isLeast = leastPick === i;
+        r.mostBtn.setAttribute("aria-pressed", isMost ? "true" : "false");
+        r.leastBtn.setAttribute("aria-pressed", isLeast ? "true" : "false");
+        r.mostBtn.classList.toggle("is-selected", isMost);
+        r.leastBtn.classList.toggle("is-selected", isLeast);
+      });
+      submitBtn.disabled = !(mostPick !== null && leastPick !== null);
+    }
+
+    submitBtn.addEventListener("click", function () {
+      if (submitted) return;
+      submitted = true;
+      submitBtn.disabled = true;
+      var mostRight = mostPick === question.mostIndex;
+      var leastRight = leastPick === question.leastIndex;
+      var bothRight = mostRight && leastRight;
+      var earned = bothRight ? marks : 0;
+
+      rows.forEach(function (r, i) {
+        r.mostBtn.disabled = true;
+        r.leastBtn.disabled = true;
+        if (i === question.mostIndex) { r.mostBtn.classList.add("is-correct"); r.mostBtn.appendChild(E("span", { class: "ml-mark", text: " ✓" })); }
+        if (i === question.leastIndex) { r.leastBtn.classList.add("is-correct"); r.leastBtn.appendChild(E("span", { class: "ml-mark", text: " ✓" })); }
+        if (mostPick === i && i !== question.mostIndex) { r.mostBtn.classList.add("is-incorrect"); r.mostBtn.appendChild(E("span", { class: "ml-mark", text: " ✗" })); }
+        if (leastPick === i && i !== question.leastIndex) { r.leastBtn.classList.add("is-incorrect"); r.leastBtn.appendChild(E("span", { class: "ml-mark", text: " ✗" })); }
+      });
+
+      var summary = (bothRight ? "Both correct" :
+        (mostRight ? "Most correct, Least wrong" : (leastRight ? "Least correct, Most wrong" : "Both wrong"))) +
+        " — " + earned + " / " + marks + " mark" + (marks === 1 ? "" : "s") + ".";
+      appendWorkedSolution(card, question, bothRight, summary);
+
+      if (typeof opts.onSubmit === "function") {
+        opts.onSubmit({ correct: bothRight, earned: earned, marks: marks }, question);
+      }
+    });
+    card.appendChild(submitBtn);
+
+    return {
+      isSubmitted: function () { return submitted; },
+      _choose: function (m, l) { mostPick = m; leastPick = l; refresh(); },
+      _submit: function () { submitBtn.click(); }
+    };
+  }
+
+  /* ---- dispatcher: render any question by its interaction --------------- */
+  function renderInteraction(container, question, opts) {
+    switch (question.interaction) {
+      case "dragYesNo": return renderDragYesNo(container, question, opts);
+      case "ratingScale": return renderRatingScale(container, question, opts);
+      case "mostLeast": return renderMostLeast(container, question, opts);
+      case "mcq":
+      default:
+        if (root.UCATEngine && root.UCATEngine.renderQuestion) {
+          return root.UCATEngine.renderQuestion(container, question, opts);
+        }
+        container.textContent = "Unsupported interaction: " + question.interaction;
+        return null;
+    }
+  }
+
+  root.UCATInteractions = {
+    render: renderInteraction,
+    renderDragYesNo: renderDragYesNo,
+    renderRatingScale: renderRatingScale,
+    renderMostLeast: renderMostLeast,
+    SCALE_LABELS: SCALE_LABELS
+  };
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+  <script>
+/*
+ * calculator.js — floating basic on-screen calculator (DM / QR only).
+ *
+ * Mirrors the UCAT's simple four-function calculator: + − × ÷, decimal point,
+ * clear (C) and clear-entry (CE), and equals. It is mounted only for the
+ * sections that allow it (Decision Making and Quantitative Reasoning) and is
+ * toggled by a button and the Alt+C shortcut.
+ *
+ * No dependencies, no eval — arithmetic is a tiny two-operand state machine
+ * (matching a real basic calculator, which has no operator precedence). Works
+ * over file://. Exposes window.UCATCalculator.
+ */
+(function (root) {
+  "use strict";
+
+  function E(tag, attrs, children) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) {
+      if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    });
+    return n;
+  }
+
+  function create() {
+    var panel = null, display = null, mounted = false;
+
+    // Calculator state (basic, left-to-right, no precedence).
+    var current = "0";    // the string shown
+    var stored = null;    // the left operand
+    var op = null;        // pending operator
+    var resetNext = false; // next digit starts a fresh entry
+
+    function fmt(n) {
+      if (!isFinite(n)) return "Error";
+      // Trim float noise; show up to 10 significant digits.
+      var s = String(Math.round(n * 1e8) / 1e8);
+      return s;
+    }
+    function show() { if (display) display.textContent = current; }
+
+    function inputDigit(d) {
+      if (resetNext || current === "0") { current = (d === "." ? "0." : d); resetNext = false; }
+      else if (d === "." ) { if (current.indexOf(".") === -1) current += "."; }
+      else current += d;
+      show();
+    }
+    function applyOp(nextOp) {
+      var val = parseFloat(current);
+      if (op && !resetNext) {
+        val = compute(stored, val, op);
+        current = fmt(val);
+        show();
+      }
+      stored = parseFloat(current);
+      op = nextOp;
+      resetNext = true;
+    }
+    function compute(a, b, o) {
+      switch (o) {
+        case "+": return a + b;
+        case "-": return a - b;
+        case "*": return a * b;
+        case "/": return b === 0 ? NaN : a / b;
+        default: return b;
+      }
+    }
+    function equals() {
+      if (op === null) return;
+      var val = compute(stored, parseFloat(current), op);
+      current = fmt(val);
+      op = null; stored = null; resetNext = true;
+      show();
+    }
+    function clearAll() { current = "0"; stored = null; op = null; resetNext = false; show(); }
+    function clearEntry() { current = "0"; resetNext = false; show(); }
+    function plusMinus() { current = fmt(parseFloat(current) * -1); resetNext = false; show(); }
+    function percent() { current = fmt(parseFloat(current) / 100); resetNext = false; show(); }
+
+    function build() {
+      panel = E("div", { class: "calc-panel", role: "dialog", "aria-label": "On-screen calculator", hidden: "hidden" });
+      var head = E("div", { class: "calc-head" }, [
+        E("span", { class: "calc-title", text: "Calculator" })
+      ]);
+      var closeBtn = E("button", { type: "button", class: "calc-close", "aria-label": "Close calculator", text: "✕" });
+      closeBtn.addEventListener("click", function () { hide(); });
+      head.appendChild(closeBtn);
+      panel.appendChild(head);
+
+      display = E("div", { class: "calc-display", "aria-live": "polite", text: "0" });
+      panel.appendChild(display);
+
+      var keys = [
+        ["C", "CE", "±", "/"],
+        ["7", "8", "9", "*"],
+        ["4", "5", "6", "-"],
+        ["1", "2", "3", "+"],
+        ["0", ".", "%", "="]
+      ];
+      var grid = E("div", { class: "calc-grid" });
+      keys.forEach(function (rowKeys) {
+        rowKeys.forEach(function (k) {
+          var cls = "calc-key";
+          if ("+-*/=".indexOf(k) !== -1) cls += " calc-op";
+          if (k === "C" || k === "CE") cls += " calc-clear";
+          var btn = E("button", { type: "button", class: cls, text: (k === "*" ? "×" : k === "/" ? "÷" : k) });
+          btn.addEventListener("click", function () { handleKey(k); });
+          grid.appendChild(btn);
+        });
+      });
+      panel.appendChild(grid);
+      return panel;
+    }
+
+    function handleKey(k) {
+      if (/^[0-9.]$/.test(k)) inputDigit(k);
+      else if (k === "+" || k === "-" || k === "*" || k === "/") applyOp(k);
+      else if (k === "=") equals();
+      else if (k === "C") clearAll();
+      else if (k === "CE") clearEntry();
+      else if (k === "±") plusMinus();
+      else if (k === "%") percent();
+    }
+
+    function mount(hostSelector) {
+      if (mounted) return;
+      var host = typeof hostSelector === "string" ? document.querySelector(hostSelector) : hostSelector;
+      if (!host) host = document.body;
+      host.appendChild(build());
+      mounted = true;
+    }
+    function unmount() {
+      if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+      panel = null; display = null; mounted = false; clearAll();
+    }
+    function show_() { if (panel) { panel.hidden = false; } }
+    function hide() { if (panel) panel.hidden = true; }
+    function toggle() { if (panel) panel.hidden ? show_() : hide(); }
+    function isMounted() { return mounted; }
+    function isVisible() { return !!(panel && !panel.hidden); }
+
+    return {
+      mount: mount,
+      unmount: unmount,
+      toggle: toggle,
+      show: show_,
+      hide: hide,
+      isMounted: isMounted,
+      isVisible: isVisible,
+      // test seams
+      _press: handleKey,
+      _value: function () { return current; }
+    };
+  }
+
+  root.UCATCalculator = { create: create };
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+  <script>
+/*
+ * timer.js — per-section countdown with start / pause / auto-submit-on-zero and
+ * a "warning" state under 5:00.
+ *
+ * UCAT section durations (exact): VR 22:00, DM 37:00, QR 26:00, SJ 26:00.
+ *   - Sections are independent timers.
+ *   - Under 5:00 remaining, onWarn fires (UI turns the display yellow).
+ *   - On reaching 00:00 it auto-locks the section (fires onExpire).
+ *   - Pausing is allowed in practice mode; mock mode passes { allowPause:false }.
+ *
+ * No dependencies; works over file://. Exposes window.UCATTimer.
+ * Uses Date.now() deltas (not naive tick counting) so it stays accurate even if
+ * the tab is throttled, and is unit-testable by injecting a `now` function.
+ */
+(function (root) {
+  "use strict";
+
+  // Exact UCAT 2026 section durations, in seconds.
+  var SECTION_SECONDS = {
+    VR: 22 * 60,
+    DM: 37 * 60,
+    QR: 26 * 60,
+    SJ: 26 * 60
+  };
+
+  var WARN_SECONDS = 5 * 60; // turn yellow under 5:00
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+  /** format seconds -> "MM:SS" (or "H:MM:SS" if >= 1h). */
+  function format(totalSeconds) {
+    totalSeconds = Math.max(0, Math.floor(totalSeconds));
+    var h = Math.floor(totalSeconds / 3600);
+    var m = Math.floor((totalSeconds % 3600) / 60);
+    var s = totalSeconds % 60;
+    return h > 0 ? h + ":" + pad(m) + ":" + pad(s) : pad(m) + ":" + pad(s);
+  }
+
+  /**
+   * createTimer
+   * @param {Object} opts
+   *   @param {String} [opts.section]      "VR"|"DM"|"QR"|"SJ" -> default duration
+   *   @param {Number} [opts.seconds]      explicit duration (overrides section)
+   *   @param {Boolean} [opts.allowPause]  default true; mock mode sets false
+   *   @param {Number} [opts.warnSeconds]  warn threshold (default 300)
+   *   @param {Function} [opts.onTick]     (remainingSeconds, formattedString, isWarn)
+   *   @param {Function} [opts.onWarn]     called ONCE when remaining first drops below warn
+   *   @param {Function} [opts.onExpire]   called once when remaining hits 0
+   *   @param {Function} [opts.now]        injectable clock (default Date.now)
+   *   @param {Function} [opts.setInterval] injectable (default root.setInterval)
+   *   @param {Function} [opts.clearInterval] injectable
+   */
+  function createTimer(opts) {
+    opts = opts || {};
+    var total = typeof opts.seconds === "number"
+      ? opts.seconds
+      : (SECTION_SECONDS[opts.section] || 0);
+    var allowPause = opts.allowPause !== false;
+    var warnAt = typeof opts.warnSeconds === "number" ? opts.warnSeconds : WARN_SECONDS;
+    var now = opts.now || function () { return Date.now(); };
+    var setIntervalFn = opts.setInterval || root.setInterval.bind(root);
+    var clearIntervalFn = opts.clearInterval || root.clearInterval.bind(root);
+
+    var remaining = total;
+    var endAt = null;
+    var handle = null;
+    var running = false;
+    var expired = false;
+    var warned = false;
+
+    function currentRemaining() {
+      if (!running || endAt === null) return remaining;
+      return Math.max(0, (endAt - now()) / 1000);
+    }
+
+    function emitTick() {
+      var rem = currentRemaining();
+      var isWarn = rem > 0 && rem <= warnAt;
+      if (isWarn && !warned) {
+        warned = true;
+        if (typeof opts.onWarn === "function") opts.onWarn();
+      }
+      if (typeof opts.onTick === "function") opts.onTick(rem, format(rem), isWarn);
+      if (rem <= 0 && !expired) {
+        expired = true;
+        stopInternal();
+        if (typeof opts.onExpire === "function") opts.onExpire();
+      }
+    }
+
+    function stopInternal() {
+      running = false;
+      if (handle !== null) { clearIntervalFn(handle); handle = null; }
+    }
+
+    return {
+      start: function () {
+        if (running || expired) return;
+        running = true;
+        endAt = now() + remaining * 1000;
+        emitTick();
+        handle = setIntervalFn(emitTick, 250);
+      },
+      pause: function () {
+        if (!allowPause || !running) return false;
+        remaining = currentRemaining();
+        endAt = null;
+        stopInternal();
+        emitTick();
+        return true;
+      },
+      reset: function () {
+        stopInternal();
+        remaining = total;
+        endAt = null;
+        expired = false;
+        warned = false;
+        emitTick();
+      },
+      getRemaining: currentRemaining,
+      isRunning: function () { return running; },
+      isExpired: function () { return expired; },
+      isWarning: function () { var r = currentRemaining(); return r > 0 && r <= warnAt; },
+      canPause: function () { return allowPause; },
+      _tick: emitTick
+    };
+  }
+
+  root.UCATTimer = {
+    create: createTimer,
+    format: format,
+    SECTION_SECONDS: SECTION_SECONDS,
+    WARN_SECONDS: WARN_SECONDS
+  };
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+  <script>
+/*
+ * scoring.js — raw marks -> ESTIMATED UCAT scores.
+ *
+ * UCAT does NOT publish its raw->scaled conversion, so this module implements the
+ * transparent approximation documented in data/SCHEMA.md §6 and ALWAYS labels its
+ * output "estimated". Pure functions (scaledEstimate, sjBandEstimate, etc.) are
+ * unit-testable and have no DOM dependency.
+ *
+ * Cognitive (VR/DM/QR): scaledEst = round(300 + (earned/max)*600), clamp 300..900.
+ * Total = sum of the three cognitive estimates (900..2700).
+ * SJ: proportion of marks -> estimated Band 1..4 (Band 1 best).
+ *
+ * No dependencies; works over file://. Exposes window.UCATScoring.
+ */
+(function (root) {
+  "use strict";
+
+  var SCALE_MIN = 300, SCALE_MAX = 900, SCALE_SPAN = SCALE_MAX - SCALE_MIN; // 600
+  var COGNITIVE = ["VR", "DM", "QR"];
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  /**
+   * scaledEstimate — map a section's raw (earned, max) to an estimated 300..900.
+   * If max is 0 (no scored items), returns null (caller shows "—").
+   */
+  function scaledEstimate(earned, max) {
+    if (!max || max <= 0) return null;
+    var p = clamp(earned / max, 0, 1);
+    return Math.round(SCALE_MIN + p * SCALE_SPAN);
+  }
+
+  /**
+   * sjBandEstimate — proportion of SJ marks -> estimated band 1..4 (1 best).
+   * Returns { band:Number, label:String } or null when max is 0.
+   */
+  function sjBandEstimate(earned, max) {
+    if (!max || max <= 0) return null;
+    var p = clamp(earned / max, 0, 1);
+    var band;
+    if (p >= 0.85) band = 1;
+    else if (p >= 0.65) band = 2;
+    else if (p >= 0.45) band = 3;
+    else band = 4;
+    return { band: band, label: "Band " + band + " (estimated)" };
+  }
+
+  /**
+   * scoreMock — given per-section raw totals, produce the estimated report.
+   * @param {Object} raw  { VR:{earned,max}, DM:{...}, QR:{...}, SJ:{...} }
+   *   (any section may be missing; missing cognitive sections are skipped in the
+   *   total, and a note records that the total is partial.)
+   * @returns {Object} {
+   *   perSection: { VR:{earned,max,scaledEst}, ... , SJ:{earned,max,band,bandLabel} },
+   *   totalScaledEst: Number|null,   // sum of present cognitive estimates
+   *   cognitivePresent: [..],        // which cognitive sections contributed
+   *   sjBandEst: Number|null,
+   *   isEstimate: true
+   * }
+   */
+  function scoreMock(raw) {
+    raw = raw || {};
+    var perSection = {};
+    var total = 0;
+    var present = [];
+
+    COGNITIVE.forEach(function (code) {
+      var r = raw[code];
+      if (r && r.max > 0) {
+        var s = scaledEstimate(r.earned, r.max);
+        perSection[code] = { earned: r.earned, max: r.max, scaledEst: s };
+        total += s;
+        present.push(code);
+      } else if (r) {
+        perSection[code] = { earned: r.earned || 0, max: r.max || 0, scaledEst: null };
+      }
+    });
+
+    var sj = raw.SJ;
+    var sjBand = null;
+    if (sj && sj.max > 0) {
+      var b = sjBandEstimate(sj.earned, sj.max);
+      perSection.SJ = { earned: sj.earned, max: sj.max, band: b.band, bandLabel: b.label };
+      sjBand = b.band;
+    } else if (sj) {
+      perSection.SJ = { earned: sj.earned || 0, max: sj.max || 0, band: null, bandLabel: null };
+    }
+
+    return {
+      perSection: perSection,
+      totalScaledEst: present.length ? total : null,
+      cognitivePresent: present,
+      sjBandEst: sjBand,
+      isEstimate: true
+    };
+  }
+
+  /** band descriptor text for the estimated SJ bands (for UI tooltips/notes). */
+  var SJ_BAND_NOTES = {
+    1: "Judgement very similar to the expert panel (estimated).",
+    2: "Good judgement, some differences from the experts (estimated).",
+    3: "Moderate judgement, several differences (estimated).",
+    4: "Large differences from the experts (estimated)."
+  };
+
+  root.UCATScoring = {
+    scaledEstimate: scaledEstimate,
+    sjBandEstimate: sjBandEstimate,
+    scoreMock: scoreMock,
+    SCALE_MIN: SCALE_MIN,
+    SCALE_MAX: SCALE_MAX,
+    COGNITIVE: COGNITIVE,
+    SJ_BAND_NOTES: SJ_BAND_NOTES
+  };
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+  <script>
+/*
+ * mock.js — mock helpers: resolve a mock's ids to question objects, tally raw
+ * marks per section, and build the estimated score report.
+ *
+ * The four sections run in the FIXED UCAT order VR -> DM -> QR -> SJ. Scoring is
+ * delegated to UCATScoring (estimated 300-900 per cognitive section + estimated
+ * SJ band). This module stays free of the page-flow wiring (that lives in
+ * app.js); it provides the pure/resolution pieces so they are reusable + testable.
+ *
+ * No hard dependency beyond UCATScoring (+ UCATEngine._el for the report DOM).
+ * Works over file://. Exposes window.UCATMock.
+ */
+(function (root) {
+  "use strict";
+
+  var SECTION_ORDER = ["VR", "DM", "QR", "SJ"];
+  var CALC_SECTIONS = { DM: true, QR: true };
+
+  var SECTION_NAMES = {
+    VR: "Verbal Reasoning",
+    DM: "Decision Making",
+    QR: "Quantitative Reasoning",
+    SJ: "Situational Judgement"
+  };
+
+  function E(tag, attrs, children) {
+    if (root.UCATEngine && root.UCATEngine._el) return root.UCATEngine._el(tag, attrs, children);
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return n;
+  }
+
+  /**
+   * resolveMock — expand a mock's per-section id arrays into question objects
+   * using window.UCAT_DATA. Returns { mock, sections:{VR:[q..],..}, passagesById,
+   * scenariosById } or null if data is missing.
+   */
+  function resolveMock(mock) {
+    var DATA = root.UCAT_DATA;
+    if (!DATA || !mock) return null;
+    var qById = {};
+    (DATA.questions || []).forEach(function (q) { qById[q.id] = q; });
+    var passagesById = {};
+    (DATA.passages || []).forEach(function (p) { passagesById[p.id] = p; });
+    var scenariosById = {};
+    (DATA.scenarios || []).forEach(function (s) { scenariosById[s.id] = s; });
+
+    var sections = {};
+    SECTION_ORDER.forEach(function (code) {
+      var ids = (mock.sections && mock.sections[code]) || [];
+      sections[code] = ids.map(function (id) { return qById[id]; }).filter(Boolean);
+    });
+
+    return { mock: mock, sections: sections, passagesById: passagesById, scenariosById: scenariosById };
+  }
+
+  /**
+   * sectionMax — sum of `marks` over a list of question objects (the raw maximum).
+   */
+  function sectionMax(questions) {
+    return (questions || []).reduce(function (sum, q) {
+      return sum + (typeof q.marks === "number" ? q.marks : 1);
+    }, 0);
+  }
+
+  /**
+   * tallyRaw — from a per-question earned-marks map, produce per-section
+   * { earned, max } totals suitable for UCATScoring.scoreMock.
+   * @param {Object} resolved  output of resolveMock
+   * @param {Object} earnedById  questionId -> earned marks (missing = 0)
+   */
+  function tallyRaw(resolved, earnedById) {
+    var raw = {};
+    SECTION_ORDER.forEach(function (code) {
+      var qs = resolved.sections[code] || [];
+      var max = sectionMax(qs);
+      var earned = qs.reduce(function (sum, q) {
+        var e = earnedById[q.id];
+        return sum + (typeof e === "number" ? e : 0);
+      }, 0);
+      raw[code] = { earned: earned, max: max };
+    });
+    return raw;
+  }
+
+  /**
+   * buildScoreReport — DOM node summarising a completed mock as ESTIMATES.
+   * @param {Object} report  output of UCATScoring.scoreMock(tallyRaw(...))
+   */
+  function buildScoreReport(report) {
+    var wrap = E("section", { class: "score-report", "aria-label": "Estimated mock score report" }, [
+      E("h2", { text: "Estimated score report" }),
+      E("p", { class: "honesty-note small", text: "All figures below are ESTIMATES from a fixed approximation — UCAT does not publish its scaling. Use them to track progress only." })
+    ]);
+
+    var table = E("table", { class: "bands-table" });
+    table.appendChild(E("caption", { text: "Per-section (estimated)" }));
+    table.appendChild(E("thead", {}, [E("tr", {}, [
+      E("th", { scope: "col", text: "Section" }),
+      E("th", { scope: "col", text: "Raw marks" }),
+      E("th", { scope: "col", text: "Estimated result" })
+    ])]));
+    var tb = E("tbody");
+    SECTION_ORDER.forEach(function (code) {
+      var ps = report.perSection[code];
+      if (!ps) return;
+      var resultText;
+      if (code === "SJ") resultText = ps.bandLabel || "—";
+      else resultText = (ps.scaledEst === null ? "—" : ps.scaledEst + " / 900 (est.)");
+      tb.appendChild(E("tr", {}, [
+        E("td", {}, [E("strong", { text: SECTION_NAMES[code] })]),
+        E("td", { text: ps.earned + " / " + ps.max }),
+        E("td", { text: resultText })
+      ]));
+    });
+    table.appendChild(tb);
+    wrap.appendChild(table);
+
+    var totalText = report.totalScaledEst === null
+      ? "Estimated cognitive total: — (no cognitive sections scored)."
+      : "Estimated cognitive total: " + report.totalScaledEst + " / 2700" +
+        (report.cognitivePresent.length < 3 ? " (partial — " + report.cognitivePresent.join(", ") + " only)." : ".");
+    wrap.appendChild(E("p", { class: "score-headline", text: totalText }));
+
+    if (report.sjBandEst !== null) {
+      var note = (root.UCATScoring && root.UCATScoring.SJ_BAND_NOTES) ? root.UCATScoring.SJ_BAND_NOTES[report.sjBandEst] : "";
+      wrap.appendChild(E("p", { class: "score-band", text: "Estimated SJ band: Band " + report.sjBandEst + ". " + (note || "") }));
+    }
+    return wrap;
+  }
+
+  root.UCATMock = {
+    resolveMock: resolveMock,
+    sectionMax: sectionMax,
+    tallyRaw: tallyRaw,
+    buildScoreReport: buildScoreReport,
+    SECTION_ORDER: SECTION_ORDER,
+    SECTION_NAMES: SECTION_NAMES,
+    CALC_SECTIONS: CALC_SECTIONS
+  };
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+  <script>
+/*
+ * progress.js — storage-abstraction layer for progress tracking.
+ *
+ * Ported from the LNAT study site (storage layer is unchanged by design):
+ *   1. On init, feature-detect localStorage via a write -> read -> reload-probe.
+ *   2. On failure, fall back to (a) IndexedDB, then (b) in-memory.
+ *   3. ALWAYS provide first-class Export-to-JSON / Import controls.
+ *   4. If no persistent storage over file://, show a NON-BLOCKING banner:
+ *      "Progress won't survive reload in this browser — use Export."
+ *
+ * Adapted to the UCAT state shape: per-question earned marks, per-section raw
+ * totals (for estimated scaling), estimated mock scores, lessons viewed.
+ *
+ * Namespace key: ucat.progress.v1 (versioned for safe migration).
+ * No dependencies; works over file://. Exposes window.UCATProgress.
+ */
+(function (root) {
+  "use strict";
+
+  var NS = "ucat.progress.v1";
+  var PROBE_KEY = "ucat.probe.v1";
+
+  function emptyState() {
+    return { version: NS, attempts: {}, sectionStats: {}, mockScores: [], lessonsViewed: {} };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * localStorage backend with a write->read round-trip + reload probe.
+   * ------------------------------------------------------------------ */
+  function tryLocalStorage() {
+    var ls;
+    try {
+      ls = root.localStorage;
+      if (!ls) return null;
+      var t = "__ucat_test__" + Math.random();
+      ls.setItem(t, "1");
+      if (ls.getItem(t) !== "1") return null; // silent-drop engine
+      ls.removeItem(t);
+    } catch (e) {
+      return null; // throwing engine (e.g. WebKit file:// with storage disabled)
+    }
+
+    var reloadConfirmed = false;
+    try {
+      if (ls.getItem(PROBE_KEY)) reloadConfirmed = true;
+      else ls.setItem(PROBE_KEY, String(Date.now()));
+    } catch (e) { /* ignore */ }
+
+    return {
+      kind: "localStorage",
+      persistent: true,
+      reloadConfirmed: reloadConfirmed,
+      read: function () {
+        try { var raw = ls.getItem(NS); return raw ? JSON.parse(raw) : null; }
+        catch (e) { return null; }
+      },
+      write: function (state) {
+        try { ls.setItem(NS, JSON.stringify(state)); return true; }
+        catch (e) { return false; }
+      },
+      clear: function () {
+        try { ls.removeItem(NS); return true; } catch (e) { return false; }
+      }
+    };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * IndexedDB backend — async, exposed via a cached snapshot kept in sync.
+   * ------------------------------------------------------------------ */
+  function tryIndexedDB(onReady) {
+    var idb = root.indexedDB;
+    if (!idb) { onReady(null); return; }
+    var db, open;
+    try { open = idb.open("ucat-progress", 1); }
+    catch (e) { onReady(null); return; }
+
+    open.onupgradeneeded = function () {
+      try { open.result.createObjectStore("kv"); } catch (e) { /* ignore */ }
+    };
+    open.onerror = function () { onReady(null); };
+    open.onsuccess = function () {
+      db = open.result;
+      var snapshot = null;
+      try {
+        var tx = db.transaction("kv", "readonly");
+        var req = tx.objectStore("kv").get(NS);
+        req.onsuccess = function () { snapshot = req.result || null; finish(); };
+        req.onerror = function () { finish(); };
+      } catch (e) { finish(); }
+
+      function finish() {
+        onReady({
+          kind: "indexedDB",
+          persistent: true,
+          reloadConfirmed: true,
+          _cache: snapshot,
+          read: function () { return this._cache ? JSON.parse(JSON.stringify(this._cache)) : null; },
+          write: function (state) {
+            this._cache = JSON.parse(JSON.stringify(state));
+            try { var tx2 = db.transaction("kv", "readwrite"); tx2.objectStore("kv").put(state, NS); return true; }
+            catch (e) { return false; }
+          },
+          clear: function () {
+            this._cache = null;
+            try { var tx3 = db.transaction("kv", "readwrite"); tx3.objectStore("kv").delete(NS); return true; }
+            catch (e) { return false; }
+          }
+        });
+      }
+    };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * In-memory backend — last resort. Never persists; banner is mandatory.
+   * ------------------------------------------------------------------ */
+  function memoryBackend() {
+    var store = null;
+    return {
+      kind: "memory",
+      persistent: false,
+      reloadConfirmed: false,
+      read: function () { return store ? JSON.parse(JSON.stringify(store)) : null; },
+      write: function (state) { store = JSON.parse(JSON.stringify(state)); return true; },
+      clear: function () { store = null; return true; }
+    };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Public store object.
+   * ------------------------------------------------------------------ */
+  function makeStore(backend) {
+    var state = backend.read() || emptyState();
+    if (state.version !== NS) state = emptyState();
+
+    function persist() { backend.write(state); }
+
+    var api = {
+      backendKind: backend.kind,
+      isPersistent: !!backend.persistent,
+      isReloadConfirmed: !!backend.reloadConfirmed,
+
+      getState: function () { return JSON.parse(JSON.stringify(state)); },
+
+      /**
+       * recordAttempt — store an item attempt and roll it into section totals.
+       * @param {Object} question  the question object (section, marks)
+       * @param {Object} result    { earned:Number, marks:Number } from an engine
+       */
+      recordAttempt: function (question, result) {
+        var marks = typeof result.marks === "number" ? result.marks : (question.marks || 1);
+        var earned = typeof result.earned === "number" ? result.earned : 0;
+        var sec = question.section || (question.id.split("-")[0] || "").toUpperCase();
+        state.attempts[question.id] = { earned: earned, marks: marks, section: sec, ts: Date.now() };
+        if (!state.sectionStats[sec]) state.sectionStats[sec] = { earned: 0, marks: 0 };
+        // recompute section totals from attempts to stay correct on re-answers
+        recomputeSection(sec);
+        persist();
+        return earned;
+      },
+
+      recordMockScore: function (mockId, report) {
+        state.mockScores.push({
+          mockId: mockId,
+          perSection: report.perSection,
+          totalScaledEst: report.totalScaledEst,
+          sjBandEst: report.sjBandEst,
+          ts: Date.now()
+        });
+        persist();
+      },
+
+      recordLessonView: function (lessonId) {
+        if (!state.lessonsViewed) state.lessonsViewed = {};
+        state.lessonsViewed[lessonId] = Date.now();
+        persist();
+      },
+
+      reset: function () {
+        state = emptyState();
+        backend.clear();
+        persist();
+      },
+
+      exportJSON: function () { return JSON.stringify(state, null, 2); },
+      downloadExport: function (filename) {
+        var json = this.exportJSON();
+        var uri = "data:application/json;charset=utf-8," + encodeURIComponent(json);
+        var a = document.createElement("a");
+        a.setAttribute("href", uri);
+        a.setAttribute("download", filename || "ucat-progress.json");
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      },
+
+      importJSON: function (jsonText) {
+        try {
+          var parsed = JSON.parse(jsonText);
+          if (!parsed || typeof parsed !== "object") return false;
+          state = {
+            version: NS,
+            attempts: parsed.attempts || {},
+            sectionStats: parsed.sectionStats || {},
+            mockScores: parsed.mockScores || [],
+            lessonsViewed: parsed.lessonsViewed || {}
+          };
+          persist();
+          return true;
+        } catch (e) { return false; }
+      }
+    };
+
+    // Recompute one section's raw totals from the attempts map. Uses the stored
+    // `section` tag, falling back to the id prefix for legacy/imported records.
+    function recomputeSection(sec) {
+      var earned = 0, marks = 0;
+      Object.keys(state.attempts).forEach(function (qid) {
+        var a = state.attempts[qid];
+        if (!a) return;
+        var aSec = a.section || (qid.split("-")[0] || "").toUpperCase();
+        if (aSec === sec) { earned += a.earned; marks += a.marks; }
+      });
+      state.sectionStats[sec] = { earned: earned, marks: marks };
+    }
+
+    return api;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Non-blocking banner when persistence is not confirmed over file://.
+   * ------------------------------------------------------------------ */
+  var BANNER_DISMISS_KEY = "ucat.bannerDismissed.v1";
+
+  function bannerDismissed() {
+    try { return root.localStorage && root.localStorage.getItem(BANNER_DISMISS_KEY) === "1"; }
+    catch (e) { return false; }
+  }
+  function rememberBannerDismissed() {
+    try { if (root.localStorage) root.localStorage.setItem(BANNER_DISMISS_KEY, "1"); }
+    catch (e) { /* ignore */ }
+  }
+
+  function showBannerIfNeeded(store) {
+    if (store.isReloadConfirmed) return false;
+    if (typeof document === "undefined") return false;
+    if (bannerDismissed()) return false;
+    if (document.getElementById("ucat-storage-banner")) return true;
+
+    var banner = document.createElement("div");
+    banner.id = "ucat-storage-banner";
+    banner.className = "storage-banner";
+    banner.setAttribute("role", "status");
+    banner.textContent = store.isPersistent
+      ? "Your progress is saved locally. If it doesn't survive a reload in this browser, use Export to keep a copy."
+      : "Progress won't survive reload in this browser — use Export. (For automatic saving, open in Chrome, Edge, or Firefox.)";
+
+    var close = document.createElement("button");
+    close.type = "button";
+    close.className = "storage-banner-close";
+    close.setAttribute("aria-label", "Dismiss this notice");
+    close.textContent = "Dismiss";
+    close.addEventListener("click", function () {
+      rememberBannerDismissed();
+      if (banner.parentNode) banner.parentNode.removeChild(banner);
+    });
+    banner.appendChild(close);
+
+    if (document.body) document.body.insertBefore(banner, document.body.firstChild);
+    return true;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * init — pick the best backend, build the store, surface the banner.
+   * ------------------------------------------------------------------ */
+  function init(callback) {
+    var ls = tryLocalStorage();
+    if (ls) {
+      var store = makeStore(ls);
+      showBannerIfNeeded(store);
+      callback(store);
+      return;
+    }
+    tryIndexedDB(function (idb) {
+      var backend = idb || memoryBackend();
+      var s = makeStore(backend);
+      showBannerIfNeeded(s);
+      callback(s);
+    });
+  }
+
+  root.UCATProgress = {
+    init: init,
+    NS: NS,
+    _tryLocalStorage: tryLocalStorage,
+    _memoryBackend: memoryBackend,
+    _makeStore: makeStore,
+    _showBannerIfNeeded: showBannerIfNeeded,
+    _emptyState: emptyState
+  };
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+  <script>
+/*
+ * nav.js — shared navigation chrome + hash-routed view switcher, PLUS the
+ * mock-mode keyboard shortcuts and flag-for-review helper.
+ *
+ *   - Injects a persistent, keyboard-operable nav into a host element.
+ *   - Switches between in-page <section data-view-panel="..."> panels, each
+ *     mapped to a URL hash (#learn) so views are deep-linkable and Back/Forward
+ *     work — client-side, no fetch, no router, works over file://.
+ *   - Accessible: <nav> landmark, aria-current on the active link, focus moves to
+ *     the panel heading on view change.
+ *   - Mock keyboard shortcuts (bindMockShortcuts): Alt+N next, Alt+P previous,
+ *     Alt+F flag, Alt+C calculator, A–E select option.
+ *   - Flag-for-review (createFlagModel): track flagged + incomplete questions so a
+ *     section can warn before it ends.
+ *
+ * No dependencies; works over file://. Exposes window.UCATNav.
+ */
+(function (root) {
+  "use strict";
+
+  // The 6 user-facing areas. id === data-view-panel attribute AND the URL hash.
+  var VIEWS = [
+    { id: "home", label: "Home" },
+    { id: "learn", label: "Learn" },
+    { id: "practice", label: "Practice" },
+    { id: "mocks", label: "Mocks" },
+    { id: "progress", label: "Progress" },
+    { id: "reference", label: "Reference" }
+  ];
+
+  function viewExists(id) {
+    for (var i = 0; i < VIEWS.length; i++) if (VIEWS[i].id === id) return true;
+    return false;
+  }
+
+  function viewFromHash() {
+    var raw = (root.location && root.location.hash ? root.location.hash : "").replace(/^#/, "");
+    return viewExists(raw) ? raw : VIEWS[0].id;
+  }
+
+  function injectNav(hostSelector, onNavigate) {
+    var host = typeof hostSelector === "string" ? document.querySelector(hostSelector) : hostSelector;
+    if (!host) return null;
+
+    var nav = document.createElement("nav");
+    nav.className = "site-nav";
+    nav.setAttribute("aria-label", "Primary");
+
+    var ul = document.createElement("ul");
+    ul.className = "nav-list";
+
+    VIEWS.forEach(function (v) {
+      var li = document.createElement("li");
+      var a = document.createElement("a");
+      a.className = "nav-link";
+      a.href = "#" + v.id;
+      a.textContent = v.label;
+      a.setAttribute("data-view", v.id);
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+    nav.appendChild(ul);
+    host.appendChild(nav);
+
+    function activate(viewId, opts) {
+      opts = opts || {};
+      if (!viewExists(viewId)) viewId = VIEWS[0].id;
+
+      var links = nav.querySelectorAll(".nav-link");
+      for (var i = 0; i < links.length; i++) {
+        var isActive = links[i].getAttribute("data-view") === viewId;
+        if (isActive) links[i].setAttribute("aria-current", "page");
+        else links[i].removeAttribute("aria-current");
+      }
+      var panels = document.querySelectorAll("[data-view-panel]");
+      var active = null;
+      for (var j = 0; j < panels.length; j++) {
+        var match = panels[j].getAttribute("data-view-panel") === viewId;
+        panels[j].hidden = !match;
+        if (match) active = panels[j];
+      }
+      if (root.location && opts.updateHash !== false) {
+        try { root.location.hash = viewId; } catch (e) { /* file:// */ }
+      }
+      if (opts.focus !== false && root.scrollTo) {
+        try { root.scrollTo(0, 0); } catch (e) { /* ignore */ }
+      }
+      if (active && opts.focus !== false) {
+        var h = active.querySelector("h2");
+        if (h) {
+          if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1");
+          try { h.focus({ preventScroll: false }); } catch (e) { h.focus(); }
+        }
+      }
+      if (typeof onNavigate === "function") onNavigate(viewId);
+    }
+
+    if (root.addEventListener) {
+      root.addEventListener("hashchange", function () {
+        activate(viewFromHash(), { updateHash: false });
+      });
+    }
+
+    return { activate: activate, views: VIEWS, viewFromHash: viewFromHash };
+  }
+
+  /* ====================================================================== *
+   * Flag-for-review model. Tracks which question ids are flagged and lets a   *
+   * caller compute the flagged/incomplete set before a section ends.          *
+   * ====================================================================== */
+  function createFlagModel() {
+    var flagged = {};   // id -> true
+    return {
+      toggle: function (id) { if (flagged[id]) delete flagged[id]; else flagged[id] = true; return !!flagged[id]; },
+      set: function (id, on) { if (on) flagged[id] = true; else delete flagged[id]; },
+      isFlagged: function (id) { return !!flagged[id]; },
+      flaggedIds: function () { return Object.keys(flagged); },
+      /**
+       * pending — given the section's question ids and a predicate that says
+       * whether an id has been answered, return { flagged:[], incomplete:[] }.
+       */
+      pending: function (allIds, isAnswered) {
+        var inc = [];
+        (allIds || []).forEach(function (id) { if (!isAnswered(id)) inc.push(id); });
+        return { flagged: Object.keys(flagged), incomplete: inc };
+      },
+      clear: function () { flagged = {}; }
+    };
+  }
+
+  /* ====================================================================== *
+   * Mock-mode keyboard shortcuts.                                            *
+   *   Alt+N next · Alt+P previous · Alt+F flag · Alt+C calculator ·          *
+   *   A–E select the matching option (1-based letter -> index).              *
+   * Returns an unbind() function. Handlers are no-ops if not supplied.       *
+   * ====================================================================== */
+  function bindMockShortcuts(handlers) {
+    handlers = handlers || {};
+    function onKey(e) {
+      // Ignore when typing in a text field (essay practice etc.).
+      var t = e.target;
+      if (t && (t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && t.type !== "radio"))) return;
+
+      if (e.altKey) {
+        var k = (e.key || "").toLowerCase();
+        if (k === "n") { e.preventDefault(); if (handlers.onNext) handlers.onNext(); return; }
+        if (k === "p") { e.preventDefault(); if (handlers.onPrev) handlers.onPrev(); return; }
+        if (k === "f") { e.preventDefault(); if (handlers.onFlag) handlers.onFlag(); return; }
+        if (k === "c") { e.preventDefault(); if (handlers.onCalc) handlers.onCalc(); return; }
+        return;
+      }
+      // A–E option selection (no modifier).
+      if (!e.ctrlKey && !e.metaKey) {
+        var ch = (e.key || "").toUpperCase();
+        if (ch.length === 1 && ch >= "A" && ch <= "E") {
+          var idx = ch.charCodeAt(0) - 65; // A->0 .. E->4
+          if (handlers.onSelectOption) { e.preventDefault(); handlers.onSelectOption(idx); }
+        }
+      }
+    }
+    if (root.addEventListener) root.addEventListener("keydown", onKey);
+    return function unbind() { if (root.removeEventListener) root.removeEventListener("keydown", onKey); };
+  }
+
+  root.UCATNav = {
+    injectNav: injectNav,
+    VIEWS: VIEWS,
+    viewFromHash: viewFromHash,
+    createFlagModel: createFlagModel,
+    bindMockShortcuts: bindMockShortcuts
+  };
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+  <script>
+/*
+ * app.js — page bootstrap and view wiring for the UCAT study site.
+ *
+ * Wires six areas (Home, Learn, Practice, Mocks, Progress, Reference) to the
+ * engine modules and the production data on window.UCAT_DATA. No fetch, no CDN,
+ * works over file://.
+ *
+ * Load order on the page: loader.js -> data scripts (data/manifest.js order) ->
+ * engine modules (engine, interactions, calculator, timer, scoring, mock,
+ * progress, nav) -> this file. Runs after DOMContentLoaded.
+ *
+ * This file renders chrome and content; it never re-implements engine logic:
+ *   - MCQ render via UCATEngine; non-MCQ via UCATInteractions.render
+ *   - mocks resolve/score via UCATMock + UCATScoring; timers via UCATTimer;
+ *     calculator via UCATCalculator; progress via UCATProgress; nav/shortcuts
+ *     via UCATNav.
+ */
+(function (root) {
+  "use strict";
+
+  var SECTION_ORDER = ["VR", "DM", "QR", "SJ"];
+  var SECTION_NAMES = {
+    VR: "Verbal Reasoning", DM: "Decision Making",
+    QR: "Quantitative Reasoning", SJ: "Situational Judgement"
+  };
+  var TYPE_LABELS = {
+    tfct: "True / False / Can't Tell", bestAnswer: "Best answer",
+    syllogism: "Syllogism", logicPuzzle: "Logic puzzle", venn: "Venn / sets",
+    probability: "Probability", evalArgument: "Evaluating argument",
+    interpretInfo: "Interpreting information", qrData: "Data / calculation",
+    sjAppropriate: "Appropriateness", sjImportant: "Importance", sjMostLeast: "Most / least"
+  };
+  var CALC_SECTIONS = { DM: true, QR: true };
+
+  var progressStore = null;
+  var navCtl = null;
+  var calculator = null;
+
+  function byId(id) { return document.getElementById(id); }
+  var E = (root.UCATEngine && root.UCATEngine._el) ? root.UCATEngine._el : basicEl;
+
+  function basicEl(tag, attrs, children) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else if (k === "html") n.innerHTML = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) {
+      if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    });
+    return n;
+  }
+  function clear(node) { if (node) node.innerHTML = ""; }
+
+  // Render any question by interaction, recording the attempt to progress.
+  function renderItem(host, question, opts) {
+    opts = opts || {};
+    var userOnSubmit = opts.onSubmit;
+    opts.onSubmit = function (result, q) {
+      if (progressStore) progressStore.recordAttempt(q, result);
+      if (typeof userOnSubmit === "function") userOnSubmit(result, q);
+    };
+    return root.UCATInteractions.render(host, question, opts);
+  }
+
+  /* ====================================================================== *
+   * Bootstrap                                                              *
+   * ====================================================================== */
+  function start() {
+    var DATA = root.UCAT_DATA;
+    if (!DATA || typeof DATA.assertBuckets !== "function") {
+      (root.console || {}).error("[UCAT] window.UCAT_DATA missing — loader.js did not run.");
+      return;
+    }
+    DATA.assertBuckets();
+
+    calculator = root.UCATCalculator ? root.UCATCalculator.create() : null;
+
+    navCtl = root.UCATNav.injectNav("#site-header", onNavigate);
+
+    root.UCATProgress.init(function (store) {
+      progressStore = store;
+      reflectStorageStatus(store);
+
+      renderHome();
+      renderLearn();
+      renderReference();
+      wirePracticeControls();
+      wireMocks();
+      wireProgressControls();
+      wireSubtabs();
+
+      navCtl.activate(root.UCATNav.viewFromHash(), { updateHash: false, focus: false });
+    });
+  }
+
+  function onNavigate(viewId) {
+    if (viewId === "progress") renderProgress();
+    // Leaving Mocks tears down any mounted calculator.
+    if (viewId !== "mocks" && calculator && calculator.isMounted()) calculator.unmount();
+  }
+
+  function reflectStorageStatus(store) {
+    var el = byId("storage-status");
+    if (!el) return;
+    el.textContent = "Storage backend: " + store.backendKind +
+      (store.isReloadConfirmed ? " (progress persists across reloads)."
+        : " (reload-persistence unconfirmed — use Export to be safe).");
+  }
+
+  /* ====================================================================== *
+   * HOME / ORIENTATION                                                     *
+   * ====================================================================== */
+  function renderHome() {
+    var DATA = root.UCAT_DATA;
+    var o = DATA.orientation || {};
+
+    var ov = byId("home-overview");
+    if (ov) { clear(ov); ov.appendChild(E("p", { text: o.overview || "" })); }
+
+    var fmt = byId("home-format");
+    if (fmt && o.format) {
+      clear(fmt);
+      var table = E("table", { class: "bands-table" });
+      table.appendChild(E("caption", { text: "The four sections, in test order" }));
+      table.appendChild(E("thead", {}, [E("tr", {}, [
+        E("th", { scope: "col", text: "Section" }),
+        E("th", { scope: "col", text: "Questions" }),
+        E("th", { scope: "col", text: "Time" }),
+        E("th", { scope: "col", text: "Calculator" })
+      ])]));
+      var tb = E("tbody");
+      (o.format.sections || []).forEach(function (s) {
+        tb.appendChild(E("tr", {}, [
+          E("td", {}, [E("strong", { text: s.name }), E("p", { class: "small muted", text: s.note })]),
+          E("td", { text: String(s.questions) }),
+          E("td", { text: s.minutes + " min" }),
+          E("td", { text: s.calculator ? "Yes" : "No" })
+        ]));
+      });
+      table.appendChild(tb);
+      fmt.appendChild(table);
+      if (o.format.negativeMarkingNote) fmt.appendChild(E("p", { class: "muted small", text: o.format.negativeMarkingNote }));
+    }
+
+    var note = byId("home-source-note");
+    if (note) note.textContent = o._sourceNote || "";
+
+    // Diagnostic: one VR seed item with its passage.
+    var host = byId("home-diagnostic");
+    if (host) {
+      var q = (DATA.questions || []).filter(function (x) { return x.section === "VR" && x.interaction === "mcq"; })[0];
+      var passage = q ? (DATA.passages || []).filter(function (p) { return p.id === q.passageId; })[0] : null;
+      if (!q) host.textContent = "No diagnostic question available.";
+      else renderItem(host, q, {
+        passage: passage, index: 1,
+        onSubmit: function (result) {
+          var rec = byId("diagnostic-recommendation");
+          if (rec) {
+            rec.hidden = false;
+            rec.textContent = result.correct
+              ? "Nice start. Recommended next step: drill a mix of types in Practice, then sit the Diagnostic Mini-Mock."
+              : "Good first attempt. Recommended next step: open the Learn orientation for this section, then return to Practice.";
+          }
+        }
+      });
+    }
+  }
+
+  /* ====================================================================== *
+   * LEARN — one orientation lesson per section                            *
+   * ====================================================================== */
+  function renderLearn() {
+    var DATA = root.UCAT_DATA;
+    var lessons = DATA.lessons || [];
+    var indexHost = byId("lesson-index");
+    var detailHost = byId("lesson-detail");
+    if (!indexHost || !detailHost) return;
+
+    clear(indexHost);
+    SECTION_ORDER.forEach(function (code) {
+      var inSec = lessons.filter(function (l) { return l.section === code; });
+      if (!inSec.length) return;
+      indexHost.appendChild(E("h3", { class: "cluster-heading", text: SECTION_NAMES[code] }));
+      var ul = E("ul", { class: "lesson-links" });
+      inSec.forEach(function (l) {
+        var btn = E("button", { type: "button", class: "lesson-link", "data-lesson-id": l.id, text: l.title });
+        btn.addEventListener("click", function () { openLesson(l.id); });
+        ul.appendChild(E("li", {}, [btn]));
+      });
+      indexHost.appendChild(ul);
+    });
+
+    if (lessons[0]) openLesson(lessons[0].id, { focus: false });
+  }
+
+  function openLesson(lessonId, opts) {
+    opts = opts || {};
+    var DATA = root.UCAT_DATA;
+    var lesson = (DATA.lessons || []).filter(function (l) { return l.id === lessonId; })[0];
+    var detailHost = byId("lesson-detail");
+    if (!lesson || !detailHost) return;
+
+    var links = document.querySelectorAll(".lesson-link");
+    for (var i = 0; i < links.length; i++) {
+      var on = links[i].getAttribute("data-lesson-id") === lessonId;
+      if (on) links[i].setAttribute("aria-current", "true");
+      else links[i].removeAttribute("aria-current");
+    }
+
+    clear(detailHost);
+    var article = E("article", { class: "lesson-article" });
+    article.appendChild(E("p", { class: "lesson-cluster-tag", text: SECTION_NAMES[lesson.section] || lesson.section }));
+    article.appendChild(E("h3", { class: "lesson-title", text: lesson.title }));
+    article.appendChild(E("div", { class: "rich", html: lesson.html }));
+    if (lesson.skillTags && lesson.skillTags.length) {
+      article.appendChild(E("p", { class: "small muted", text: "Skills: " + lesson.skillTags.join(", ") }));
+    }
+    detailHost.appendChild(article);
+
+    if (progressStore) progressStore.recordLessonView(lessonId);
+    if (opts.focus !== false) {
+      try { var t = detailHost.querySelector(".lesson-title"); t.setAttribute("tabindex", "-1"); t.focus(); } catch (e) {}
+    }
+  }
+
+  /* ====================================================================== *
+   * PRACTICE — drills (filter by section + type + difficulty)             *
+   * ====================================================================== */
+  function wirePracticeControls() {
+    var form = byId("practice-filters");
+    var secSel = byId("filter-section");
+    var typeSel = byId("filter-type");
+    if (!form || !secSel || !typeSel) return;
+
+    function refreshTypes() {
+      clear(typeSel);
+      typeSel.appendChild(E("option", { value: "all", text: "All types" }));
+      var DATA = root.UCAT_DATA;
+      var sec = secSel.value;
+      var types = {};
+      (DATA.questions || []).forEach(function (q) {
+        if (sec === "all" || q.section === sec) types[q.type] = true;
+      });
+      Object.keys(types).forEach(function (t) {
+        typeSel.appendChild(E("option", { value: t, text: TYPE_LABELS[t] || t }));
+      });
+    }
+    secSel.addEventListener("change", function () {
+      refreshTypes();
+      // Calculator availability follows the chosen section.
+      reflectCalcForSection(secSel.value);
+    });
+    refreshTypes();
+    reflectCalcForSection(secSel.value);
+
+    form.addEventListener("submit", function (e) { e.preventDefault(); runDrill(); });
+  }
+
+  // Mount/unmount the floating calculator into the Practice panel for DM/QR.
+  function reflectCalcForSection(sec) {
+    var calcBtn = byId("practice-calc-toggle");
+    var allowed = sec === "all" ? true : !!CALC_SECTIONS[sec];
+    if (calcBtn) calcBtn.hidden = !allowed;
+    if (!calculator) return;
+    if (allowed) {
+      if (!calculator.isMounted()) calculator.mount("#practice");
+    } else if (calculator.isMounted()) {
+      calculator.unmount();
+    }
+  }
+
+  function runDrill() {
+    var DATA = root.UCAT_DATA;
+    var sec = byId("filter-section").value;
+    var type = byId("filter-type").value;
+    var diff = byId("filter-difficulty").value;
+    var statusEl = byId("practice-status");
+    var host = byId("practice-questions");
+    clear(host);
+
+    var passagesById = {}; (DATA.passages || []).forEach(function (p) { passagesById[p.id] = p; });
+    var scenariosById = {}; (DATA.scenarios || []).forEach(function (s) { scenariosById[s.id] = s; });
+
+    var pool = (DATA.questions || []).filter(function (q) {
+      return (sec === "all" || q.section === sec) &&
+        (type === "all" || q.type === type) &&
+        (diff === "all" || q.difficulty === diff);
+    });
+
+    if (!pool.length) {
+      statusEl.textContent = "No questions match that filter. Try a different section, type, or difficulty.";
+      return;
+    }
+
+    statusEl.textContent = "Showing " + pool.length + " matching question" + (pool.length === 1 ? "" : "s") +
+      (sec === "all" ? "" : " · " + SECTION_NAMES[sec]) +
+      (type === "all" ? "" : " · " + (TYPE_LABELS[type] || type)) +
+      (diff === "all" ? "" : " · " + diff) + ".";
+
+    pool.forEach(function (q, idx) {
+      var block = E("div", { class: "qb-item" });
+      host.appendChild(block);
+      var scenario = q.scenarioId ? scenariosById[q.scenarioId] : null;
+      if (scenario) block.appendChild(buildScenarioPanel(scenario));
+      renderItem(block, q, {
+        passage: q.passageId ? passagesById[q.passageId] : null,
+        index: idx + 1,
+        sectionLabel: SECTION_NAMES[q.section]
+      });
+    });
+  }
+
+  function buildScenarioPanel(scenario) {
+    return E("div", { class: "passage-panel scenario-panel", "aria-label": "Scenario" }, [
+      E("h3", { class: "passage-title", text: "Scenario" }),
+      E("div", { class: "passage-genre", text: "Original practice scenario — written to UCAT 2026 format" }),
+      E("p", { class: "passage-body", text: scenario.context })
+    ]);
+  }
+
+  /* ====================================================================== *
+   * MOCKS — list mocks, run the 4-section timed runner, estimated report   *
+   * ====================================================================== */
+  var mockState = null;
+
+  function wireMocks() { renderMockList(); }
+
+  function renderMockList() {
+    var DATA = root.UCAT_DATA;
+    var host = byId("mock-list");
+    if (!host) return;
+    clear(host);
+    var mocks = DATA.mocks || [];
+    if (!mocks.length) { host.textContent = "No mocks loaded."; return; }
+
+    mocks.forEach(function (mock) {
+      var resolved = root.UCATMock.resolveMock(mock);
+      var counts = SECTION_ORDER.map(function (c) { return c + " " + ((resolved && resolved.sections[c]) ? resolved.sections[c].length : 0); }).join(" · ");
+      var card = E("div", { class: "mock-card" }, [
+        E("div", { class: "mock-card-main" }, [
+          E("h3", { text: mock.name || mock.id }),
+          E("p", { class: "muted small", text: (mock.sample ? "Sample mock · " : "") + counts })
+        ])
+      ]);
+      var btn = E("button", { type: "button", class: "btn btn-primary", text: "Start mock" });
+      btn.addEventListener("click", function () { startMock(mock); });
+      card.appendChild(btn);
+      host.appendChild(card);
+    });
+  }
+
+  function startMock(mock) {
+    var resolved = root.UCATMock.resolveMock(mock);
+    if (!resolved) return;
+
+    if (mockState && mockState.timer) mockState.timer.reset();
+    if (mockState && mockState.unbindKeys) mockState.unbindKeys();
+
+    mockState = {
+      mock: mock,
+      resolved: resolved,
+      earnedById: {},
+      answeredById: {},
+      phaseIndex: 0,            // index into SECTION_ORDER
+      timer: null,
+      flags: root.UCATNav.createFlagModel(),
+      controllers: [],         // per-question controllers in the current section
+      cursor: 0,               // focused question index in the current section
+      unbindKeys: null
+    };
+
+    byId("mock-list").hidden = true;
+    var runner = byId("mock-runner");
+    runner.hidden = false;
+    byId("mock-runner-title").textContent = mock.name || mock.id;
+    clear(byId("mock-report"));
+
+    byId("mock-quit").onclick = quitMock;
+
+    // Keyboard shortcuts for the whole run.
+    mockState.unbindKeys = root.UCATNav.bindMockShortcuts({
+      onNext: function () { moveCursor(1); },
+      onPrev: function () { moveCursor(-1); },
+      onFlag: function () { toggleFlagAtCursor(); },
+      onCalc: function () { if (calculator) calculator.toggle(); },
+      onSelectOption: function (idx) { selectOptionAtCursor(idx); }
+    });
+
+    startSection(0);
+    var title = byId("mock-runner-title");
+    if (title) { title.setAttribute("tabindex", "-1"); try { title.focus(); } catch (e) {} }
+  }
+
+  function startSection(phaseIndex) {
+    mockState.phaseIndex = phaseIndex;
+    var code = SECTION_ORDER[phaseIndex];
+    var DATA = root.UCAT_DATA;
+    var questions = mockState.resolved.sections[code] || [];
+    mockState.controllers = [];
+    mockState.cursor = 0;
+    mockState.flags.clear();
+
+    var phaseLabel = byId("mock-phase-label");
+    phaseLabel.textContent = SECTION_NAMES[code] + " — " + questions.length + " question" +
+      (questions.length === 1 ? "" : "s") + " · " + (root.UCATTimer.SECTION_SECONDS[code] / 60) +
+      " min · " + (CALC_SECTIONS[code] ? "calculator available (Alt+C)." : "no calculator.");
+
+    // Calculator only for DM/QR.
+    if (calculator) {
+      if (CALC_SECTIONS[code]) { if (!calculator.isMounted()) calculator.mount("#mock-runner"); }
+      else if (calculator.isMounted()) calculator.unmount();
+    }
+    var calcBtn = byId("mock-calc-toggle");
+    if (calcBtn) calcBtn.hidden = !CALC_SECTIONS[code];
+
+    var qHost = byId("mock-questions");
+    qHost.hidden = false;
+    clear(qHost);
+
+    var passagesById = mockState.resolved.passagesById;
+    var scenariosById = mockState.resolved.scenariosById;
+
+    questions.forEach(function (q, i) {
+      var block = E("div", { class: "qb-item", "data-q-index": String(i) });
+      qHost.appendChild(block);
+
+      // Flag button per question.
+      var flagBtn = E("button", { type: "button", class: "btn flag-btn", "aria-pressed": "false", text: "Flag for review" });
+      flagBtn.addEventListener("click", function () {
+        var on = mockState.flags.toggle(q.id);
+        flagBtn.setAttribute("aria-pressed", on ? "true" : "false");
+        flagBtn.classList.toggle("is-flagged", on);
+        flagBtn.textContent = on ? "Flagged ✓" : "Flag for review";
+      });
+      block.appendChild(flagBtn);
+
+      var qMount = E("div", {});
+      block.appendChild(qMount);
+      if (q.scenarioId && scenariosById[q.scenarioId]) qMount.appendChild(buildScenarioPanel(scenariosById[q.scenarioId]));
+
+      var ctl = renderItem(qMount, q, {
+        passage: q.passageId ? passagesById[q.passageId] : null,
+        index: i + 1,
+        sectionLabel: SECTION_NAMES[code],
+        onSubmit: function (result) {
+          mockState.earnedById[q.id] = result.earned;
+          mockState.answeredById[q.id] = true;
+        }
+      });
+      mockState.controllers.push({ ctl: ctl, id: q.id, block: block, flagBtn: flagBtn });
+    });
+
+    var endBtn = E("button", {
+      type: "button", class: "btn btn-primary section-end-btn", id: "mock-end-section",
+      text: phaseIndex < SECTION_ORDER.length - 1 ? "End section & continue" : "End section & see estimated score"
+    });
+    endBtn.addEventListener("click", function () { endSection(); });
+    qHost.appendChild(endBtn);
+
+    // Timer (auto-submit -> end section). Mock mode: no pause; yellow under 5:00.
+    var timerDisplay = byId("mock-timer");
+    mockState.timer = root.UCATTimer.create({
+      section: code,
+      allowPause: false,
+      onTick: function (rem, str, isWarn) {
+        timerDisplay.textContent = SECTION_NAMES[code] + ": " + str;
+        timerDisplay.classList.toggle("is-warn", !!isWarn);
+      },
+      onExpire: function () { endSection(true); }
+    });
+    mockState.timer.start();
+    highlightCursor();
+  }
+
+  function endSection(auto) {
+    if (!mockState) return;
+    if (mockState.timer) mockState.timer.reset();
+
+    // Warn about flagged/incomplete before leaving (skip when auto-expired).
+    var code = SECTION_ORDER[mockState.phaseIndex];
+    var ids = (mockState.resolved.sections[code] || []).map(function (q) { return q.id; });
+    var pend = mockState.flags.pending(ids, function (id) { return !!mockState.answeredById[id]; });
+    if (!auto && (pend.flagged.length || pend.incomplete.length)) {
+      var msg = "Before ending " + SECTION_NAMES[code] + ":\n" +
+        pend.incomplete.length + " unanswered, " + pend.flagged.length + " flagged.\nEnd the section anyway?";
+      if (root.confirm && !root.confirm(msg)) { mockState.timer.start(); return; }
+    }
+
+    var next = mockState.phaseIndex + 1;
+    if (next < SECTION_ORDER.length) {
+      startSection(next);
+    } else {
+      finishMock();
+    }
+  }
+
+  function finishMock() {
+    var timerDisplay = byId("mock-timer");
+    if (timerDisplay) { timerDisplay.textContent = "Mock complete"; timerDisplay.classList.remove("is-warn"); }
+    byId("mock-questions").hidden = true;
+    if (calculator && calculator.isMounted()) calculator.unmount();
+    if (mockState.unbindKeys) { mockState.unbindKeys(); mockState.unbindKeys = null; }
+
+    var raw = root.UCATMock.tallyRaw(mockState.resolved, mockState.earnedById);
+    var report = root.UCATScoring.scoreMock(raw);
+    if (progressStore) progressStore.recordMockScore(mockState.mock.id, report);
+
+    var reportHost = byId("mock-report");
+    clear(reportHost);
+    reportHost.appendChild(root.UCATMock.buildScoreReport(report));
+    reportHost.appendChild(E("p", { class: "muted", text: "Scroll up to review every question with its rationale and worked solution, or quit to return to the mock list." }));
+    reportHost.scrollIntoView ? reportHost.scrollIntoView({ block: "start" }) : null;
+  }
+
+  function quitMock() {
+    if (mockState && mockState.timer) mockState.timer.reset();
+    if (mockState && mockState.unbindKeys) mockState.unbindKeys();
+    if (calculator && calculator.isMounted()) calculator.unmount();
+    mockState = null;
+    byId("mock-runner").hidden = true;
+    byId("mock-list").hidden = false;
+    clear(byId("mock-questions"));
+    clear(byId("mock-report"));
+    var t = byId("mock-timer"); if (t) { t.textContent = ""; t.classList.remove("is-warn"); }
+  }
+
+  /* ---- mock cursor + keyboard helpers ----------------------------------- */
+  function highlightCursor() {
+    if (!mockState) return;
+    mockState.controllers.forEach(function (c, i) {
+      c.block.classList.toggle("is-cursor", i === mockState.cursor);
+    });
+    var cur = mockState.controllers[mockState.cursor];
+    if (cur && cur.block.scrollIntoView) cur.block.scrollIntoView({ block: "nearest" });
+  }
+  function moveCursor(delta) {
+    if (!mockState || !mockState.controllers.length) return;
+    mockState.cursor = Math.max(0, Math.min(mockState.controllers.length - 1, mockState.cursor + delta));
+    highlightCursor();
+  }
+  function toggleFlagAtCursor() {
+    if (!mockState) return;
+    var cur = mockState.controllers[mockState.cursor];
+    if (cur && cur.flagBtn) cur.flagBtn.click();
+  }
+  function selectOptionAtCursor(idx) {
+    if (!mockState) return;
+    var cur = mockState.controllers[mockState.cursor];
+    if (cur && cur.ctl && cur.ctl._choose) {
+      try { cur.ctl._choose(idx); } catch (e) { /* interactions with multi-arg _choose ignore single idx */ }
+    }
+  }
+
+  /* ====================================================================== *
+   * PROGRESS — estimated dashboard (recomputed each time it is shown)      *
+   * ====================================================================== */
+  function renderProgress() {
+    if (!progressStore) return;
+    var st = progressStore.getState();
+
+    var overall = byId("progress-overall");
+    if (overall) {
+      clear(overall);
+      var attemptIds = Object.keys(st.attempts || {});
+      var totalEarned = 0, totalMarks = 0;
+      attemptIds.forEach(function (k) { totalEarned += st.attempts[k].earned; totalMarks += st.attempts[k].marks; });
+      var pct = totalMarks ? Math.round((totalEarned / totalMarks) * 100) : 0;
+      overall.appendChild(E("ul", { class: "facts-list" }, [
+        E("li", {}, [E("strong", { text: String(attemptIds.length) }), document.createTextNode(" questions attempted")]),
+        E("li", {}, [E("strong", { text: totalEarned + " / " + totalMarks }), document.createTextNode(" marks earned (" + pct + "%)")]),
+        E("li", {}, [E("strong", { text: String((st.mockScores || []).length) }), document.createTextNode(" mock" + ((st.mockScores || []).length === 1 ? "" : "s") + " completed")])
+      ]));
+      if (!attemptIds.length) overall.appendChild(E("p", { class: "muted", text: "No attempts yet — try a drill in Practice." }));
+    }
+
+    // Estimated scaled score by section (live, from accumulated marks).
+    var bySec = byId("progress-bysection");
+    if (bySec) {
+      clear(bySec);
+      var stats = st.sectionStats || {};
+      var anyData = SECTION_ORDER.some(function (c) { return stats[c] && stats[c].marks; });
+      if (!anyData) {
+        bySec.appendChild(E("p", { class: "muted", text: "No per-section data yet. Drills and mock questions both feed this." }));
+      } else {
+        var t = E("table", { class: "bands-table" });
+        t.appendChild(E("caption", { text: "Estimated section performance (all attempts so far)" }));
+        t.appendChild(E("thead", {}, [E("tr", {}, [
+          E("th", { scope: "col", text: "Section" }),
+          E("th", { scope: "col", text: "Marks" }),
+          E("th", { scope: "col", text: "Estimated" })
+        ])]));
+        var tb = E("tbody");
+        SECTION_ORDER.forEach(function (code) {
+          var s = stats[code];
+          if (!s || !s.marks) return;
+          var est;
+          if (code === "SJ") {
+            var b = root.UCATScoring.sjBandEstimate(s.earned, s.marks);
+            est = b ? b.label : "—";
+          } else {
+            var sc = root.UCATScoring.scaledEstimate(s.earned, s.marks);
+            est = sc === null ? "—" : sc + " / 900 (est.)";
+          }
+          tb.appendChild(E("tr", {}, [
+            E("td", {}, [E("strong", { text: SECTION_NAMES[code] })]),
+            E("td", { text: s.earned + " / " + s.marks }),
+            E("td", { text: est })
+          ]));
+        });
+        t.appendChild(tb);
+        bySec.appendChild(t);
+        bySec.appendChild(E("p", { class: "muted small", text: "All scaled scores and bands are estimates from a fixed approximation — not official results." }));
+      }
+    }
+
+    // Mock history.
+    var mocksEl = byId("progress-mocks");
+    if (mocksEl) {
+      clear(mocksEl);
+      var scores = (st.mockScores || []).slice();
+      if (!scores.length) mocksEl.appendChild(E("p", { class: "muted", text: "No mocks taken yet." }));
+      else {
+        var mt = E("table", { class: "bands-table" });
+        mt.appendChild(E("thead", {}, [E("tr", {}, [
+          E("th", { scope: "col", text: "Mock" }),
+          E("th", { scope: "col", text: "Est. total" }),
+          E("th", { scope: "col", text: "Est. SJ band" }),
+          E("th", { scope: "col", text: "When" })
+        ])]));
+        var mtb = E("tbody");
+        scores.forEach(function (s) {
+          mtb.appendChild(E("tr", {}, [
+            E("td", { text: s.mockId }),
+            E("td", { text: (s.totalScaledEst === null ? "—" : s.totalScaledEst + " / 2700") }),
+            E("td", { text: (s.sjBandEst === null ? "—" : "Band " + s.sjBandEst) }),
+            E("td", { class: "small muted", text: new Date(s.ts).toLocaleDateString() })
+          ]));
+        });
+        mt.appendChild(mtb);
+        mocksEl.appendChild(mt);
+      }
+    }
+  }
+
+  function wireProgressControls() {
+    var exportBtn = byId("export-progress");
+    var importInput = byId("import-progress");
+    var resetBtn = byId("reset-progress");
+
+    if (exportBtn) exportBtn.addEventListener("click", function () {
+      if (progressStore) progressStore.downloadExport("ucat-progress.json");
+    });
+    if (importInput) importInput.addEventListener("change", function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file || !progressStore) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var ok = progressStore.importJSON(String(reader.result));
+        var msg = byId("import-status");
+        if (msg) msg.textContent = ok ? "Progress imported." : "Import failed — file was not valid progress JSON.";
+        renderProgress();
+      };
+      reader.readAsText(file);
+    });
+    if (resetBtn) resetBtn.addEventListener("click", function () {
+      if (progressStore) progressStore.reset();
+      renderProgress();
+    });
+  }
+
+  /* ====================================================================== *
+   * REFERENCE — scoring explainer, glossary (searchable), FAQ             *
+   * ====================================================================== */
+  function renderReference() {
+    renderScoring();
+    renderGlossary();
+    renderFaq();
+  }
+
+  function renderScoring() {
+    var DATA = root.UCAT_DATA;
+    var host = byId("scoring-content");
+    if (!host) return;
+    var s = DATA.scoring || {};
+    clear(host);
+    host.appendChild(E("h3", { text: s.headline || "Scoring" }));
+    host.appendChild(E("p", { class: "honesty-note", text: s.estimateDisclaimer || "" }));
+    host.appendChild(E("p", { text: s.official || "" }));
+    host.appendChild(E("h4", { text: "Estimated cognitive scaling (this site)" }));
+    host.appendChild(E("p", { text: s.cognitiveMapping || "" }));
+    host.appendChild(E("h4", { text: "Estimated SJ bands (this site)" }));
+    var t = E("table", { class: "bands-table" });
+    t.appendChild(E("thead", {}, [E("tr", {}, [
+      E("th", { scope: "col", text: "Band (estimated)" }),
+      E("th", { scope: "col", text: "Rule" }),
+      E("th", { scope: "col", text: "Meaning" })
+    ])]));
+    var tb = E("tbody");
+    (s.sjMapping || []).forEach(function (row) {
+      tb.appendChild(E("tr", {}, [
+        E("td", {}, [E("strong", { text: row.band })]),
+        E("td", { text: row.rule }),
+        E("td", { class: "small", text: row.meaning })
+      ]));
+    });
+    t.appendChild(tb);
+    host.appendChild(t);
+    if (s.noPastPapers) host.appendChild(E("p", { class: "honesty-note", text: s.noPastPapers }));
+    if (s.sourceNote) host.appendChild(E("p", { class: "muted small", text: s.sourceNote }));
+  }
+
+  function renderGlossary() {
+    var DATA = root.UCAT_DATA;
+    var list = byId("glossary-list");
+    var search = byId("glossary-search");
+    var countEl = byId("glossary-count");
+    if (!list) return;
+    var entries = (DATA.glossary || []).slice().sort(function (a, b) {
+      return a.term.toLowerCase() < b.term.toLowerCase() ? -1 : 1;
+    });
+    function render(q) {
+      q = (q || "").trim().toLowerCase();
+      clear(list);
+      var shown = 0;
+      entries.forEach(function (e) {
+        if (q && e.term.toLowerCase().indexOf(q) === -1 && e.definition.toLowerCase().indexOf(q) === -1) return;
+        shown += 1;
+        list.appendChild(E("dt", { text: e.term }));
+        list.appendChild(E("dd", { text: e.definition }));
+      });
+      if (countEl) countEl.textContent = shown + " of " + entries.length + " term" + (entries.length === 1 ? "" : "s") + (q ? " matching \"" + q + "\"" : "") + ".";
+      if (!shown) list.appendChild(E("dd", { class: "muted", text: "No terms match that search." }));
+    }
+    if (search) search.addEventListener("input", function () { render(search.value); });
+    render("");
+  }
+
+  function renderFaq() {
+    var DATA = root.UCAT_DATA;
+    var host = byId("faq-list");
+    if (!host) return;
+    clear(host);
+    (DATA.faq || []).forEach(function (f) {
+      var details = E("details", { class: "faq-item" });
+      details.appendChild(E("summary", {}, [E("strong", { text: f.question })]));
+      details.appendChild(E("p", { text: f.answer }));
+      host.appendChild(details);
+    });
+  }
+
+  /* ====================================================================== *
+   * Sub-tabs (Reference)                                                   *
+   * ====================================================================== */
+  function wireSubtabs() { setupSubtabGroup("data-ref-tab", "data-ref-panel"); }
+
+  function setupSubtabGroup(tabAttr, panelAttr) {
+    var tabs = document.querySelectorAll("[" + tabAttr + "]");
+    if (!tabs.length) return;
+    function activate(key) {
+      for (var i = 0; i < tabs.length; i++) {
+        tabs[i].setAttribute("aria-selected", tabs[i].getAttribute(tabAttr) === key ? "true" : "false");
+      }
+      var panels = document.querySelectorAll("[" + panelAttr + "]");
+      for (var j = 0; j < panels.length; j++) {
+        panels[j].hidden = panels[j].getAttribute(panelAttr) !== key;
+      }
+    }
+    for (var k = 0; k < tabs.length; k++) {
+      (function (tab) { tab.addEventListener("click", function () { activate(tab.getAttribute(tabAttr)); }); })(tabs[k]);
+    }
+  }
+
+  /* ====================================================================== */
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+</body>
+</html>
