@@ -127,12 +127,40 @@ DM drag-Yes/No items score up to 2 marks (1 partial). Cognitive total 900–2700
 - [ ] Verification: validator passes; browser check of rating partial-credit and
       most/least marking; sanity review that keys reflect defensible ethics.
 
+## Phase 2 — Decision Making + Quantitative Reasoning content (~100 each, numeric verified by code)
+
+- [ ] `data/questions/dm.js`: ~100 across `syllogism`/`interpretInfo` (dragYesNo,
+      marks 2) + `logicPuzzle`/`venn`/`probability`/`evalArgument` (mcq). Every
+      numeric `venn`/`probability` item carries a `check` so the validator
+      recomputes it.
+- [ ] **Syllogism authoring note:** the real UCAT presents **5 conclusion
+      statements** per syllogism item. The Phase 0 seed syllogism has 4 — all
+      Phase 2 syllogism items must use exactly 5 statements in `statements[]` and
+      a parallel 5-entry `answerKey[]`.
+- [ ] `data/questions/qr.js`: ~100 `qrData` MCQs (5 options), grouped under shared
+      data tables; **every** item carries a `check` (`expr` or `fraction`) so the
+      validator independently confirms the answer. Cover percentages, ratios,
+      rates, averages, proportion, and table/chart reading.
+- [ ] Expand `lessons.js` DM + QR lessons (syllogism validity, set diagrams,
+      probability basics; percentage-change base, unit conversions, calculator use).
+- [ ] Verification: `node tools/validate.js` recompute path must pass for **all**
+      numeric items (this is the TDD red/green gate for this phase); browser check
+      of dragYesNo partial-credit and the DM/QR calculator.
+
 ## Phase 4 — Three full-length mocks + scoring polish
 
 - [ ] `data/mocks/mock-01.js`…`mock-03.js`: full-length (VR 44, DM 35, QR 36, SJ
       69), referencing Phase 1–3 items; remove `sample:true` so the validator
       enforces exact section counts. Keep mock items disjoint from a "drill-only"
       pool if a Practice/Mock split is desired (decide and document).
+- [ ] **One-question-at-a-time pagination in mock mode.** The current runner shows
+      all questions in a single scrollable list; the real UCAT displays one question
+      at a time with next/previous navigation and a question-palette. Implement true
+      one-at-a-time pagination (show/hide `qb-item` blocks, update a palette, wire
+      Alt+N / Alt+P to advance/retreat) when building the full 44/35/36/69-question
+      mocks. The existing keyboard-shortcut and flag-for-review infrastructure in
+      `nav.js` + `app.js` is already in place — this is a rendering change in
+      `startSection` only.
 - [ ] Polish `scoring.js` presentation if the estimate mapping is refined; keep it
       documented in SCHEMA §6 and keep the "estimated" labelling.
 - [ ] Verification: validator passes the full-count checks; browser run of a full

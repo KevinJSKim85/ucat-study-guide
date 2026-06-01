@@ -98,8 +98,10 @@
 
   function onNavigate(viewId) {
     if (viewId === "progress") renderProgress();
-    // Leaving Mocks tears down any mounted calculator.
-    if (viewId !== "mocks" && calculator && calculator.isMounted()) calculator.unmount();
+    // Tear down the calculator only when leaving both Mocks and Practice (the two
+    // sections that can mount it). Leaving to any other view unmounts it cleanly.
+    var calcViews = { mocks: true, practice: true };
+    if (!calcViews[viewId] && calculator && calculator.isMounted()) calculator.unmount();
   }
 
   function reflectStorageStatus(store) {
@@ -256,6 +258,17 @@
     refreshTypes();
     reflectCalcForSection(secSel.value);
 
+    // Wire the Practice calculator toggle button. The button is always present in
+    // the DOM (just hidden for VR/SJ); mount happens in reflectCalcForSection when
+    // a calc-allowed section is selected, then the button shows/hides the panel.
+    var calcToggleBtn = byId("practice-calc-toggle");
+    if (calcToggleBtn && calculator) {
+      calcToggleBtn.addEventListener("click", function () {
+        if (!calculator.isMounted()) calculator.mount("#practice");
+        calculator.toggle();
+      });
+    }
+
     form.addEventListener("submit", function (e) { e.preventDefault(); runDrill(); });
   }
 
@@ -410,11 +423,26 @@
 
     // Calculator only for DM/QR.
     if (calculator) {
-      if (CALC_SECTIONS[code]) { if (!calculator.isMounted()) calculator.mount("#mock-runner"); }
-      else if (calculator.isMounted()) calculator.unmount();
+      if (CALC_SECTIONS[code]) {
+        if (!calculator.isMounted()) calculator.mount("#mock-runner");
+      } else if (calculator.isMounted()) {
+        calculator.unmount();
+      }
     }
     var calcBtn = byId("mock-calc-toggle");
-    if (calcBtn) calcBtn.hidden = !CALC_SECTIONS[code];
+    if (calcBtn) {
+      calcBtn.hidden = !CALC_SECTIONS[code];
+      // Wire the toggle button once per section start (replace any prior handler
+      // by cloning the node, then re-attaching a fresh listener).
+      var newCalcBtn = calcBtn.cloneNode(true);
+      calcBtn.parentNode.replaceChild(newCalcBtn, calcBtn);
+      newCalcBtn.addEventListener("click", function () {
+        if (calculator) {
+          if (!calculator.isMounted()) calculator.mount("#mock-runner");
+          calculator.toggle();
+        }
+      });
+    }
 
     var qHost = byId("mock-questions");
     qHost.hidden = false;
