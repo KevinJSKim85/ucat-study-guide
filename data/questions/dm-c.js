@@ -842,10 +842,10 @@
       "A bag contains 6 black balls and 4 white balls. Two balls are drawn one after " +
       "the other WITHOUT replacement. What is the probability that the FIRST is black " +
       "and the SECOND is white?",
-    options: ["12/45", "4/15", "6/25", "2/9"],
+    options: ["8/45", "4/15", "6/25", "2/9"],
     answerIndex: 1,
     perOptionRationale: [
-      "Incorrect. 12/45 = 4/15 — this is actually equivalent (gcd(12,45)=3 → 4/15), but 12/45 is the unreduced form; the validator expects the reduced form 4/15.",
+      "Incorrect. 8/45 arises from multiplying (4/10) × (2/9) — using the white-ball count (4) for the first draw instead of the black-ball count (6).",
       "Correct. P(1st black) = 6/10; P(2nd white | 1st black) = 4/9. Joint = 24/90 = 4/15.",
       "Incorrect. 6/25 = (6/10) × (4/10) uses replacement incorrectly.",
       "Incorrect. 2/9 = 10/45 is not equal to 24/90."
@@ -898,13 +898,13 @@
     stem:
       "A bag holds 5 red tokens, 3 blue tokens, and 2 yellow tokens. One token is " +
       "drawn at random. What is the probability of drawing a YELLOW token?",
-    options: ["1/4", "3/10", "1/5", "2/8"],
+    options: ["1/4", "3/10", "1/5", "1/6"],
     answerIndex: 2,
     perOptionRationale: [
-      "Incorrect. 1/4 = 2.5/10 is not achievable with whole-number counts from this bag.",
-      "Incorrect. 3/10 is the probability of a blue token, not yellow.",
+      "Incorrect. 1/4 = 2/8 would require only 8 tokens in the bag; the yellow count is correct but the total is wrong.",
+      "Incorrect. 3/10 is the probability of drawing a blue token, not a yellow one.",
       "Correct. Yellow = 2. Total = 5 + 3 + 2 = 10. P(yellow) = 2/10 = 1/5.",
-      "Incorrect. 2/8 ignores the 2 yellow tokens in the denominator and uses only 8 tokens."
+      "Incorrect. 1/6 arises from mistakenly treating the total as 12 — adding the yellow count a second time to the denominator."
     ],
     marks: 1,
     workedSolution:
