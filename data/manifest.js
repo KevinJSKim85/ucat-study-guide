@@ -28,6 +28,9 @@
   var PRODUCTION_DATA_FILES = [
     // --- Question producers (each authors its own passages/scenarios) ---
     "data/questions/vr.js",
+    "data/questions/vr-a.js",
+    "data/questions/vr-b.js",
+    "data/questions/vr-c.js",
     "data/questions/dm.js",
     "data/questions/qr.js",
     "data/scenarios/sj-scenarios.js",
