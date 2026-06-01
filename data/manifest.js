@@ -38,6 +38,9 @@
     "data/questions/qr.js",
     "data/scenarios/sj-scenarios.js",
     "data/questions/sj.js",
+    "data/questions/sj-a.js",
+    "data/questions/sj-b.js",
+    "data/questions/sj-c.js",
 
     // --- Mocks (reference ids only) ---
     "data/mocks/mock-01.js",
