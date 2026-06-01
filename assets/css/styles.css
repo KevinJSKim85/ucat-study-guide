@@ -239,6 +239,30 @@ code { background: #e3efed; padding: 0.05rem 0.3rem; border-radius: 4px; font-si
 .section-end-btn { margin-top: 0.5rem; }
 .kbd-hint { font-size: 0.82rem; color: var(--ink-soft); }
 
+/* One-at-a-time mock stage */
+.mock-stage-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.6rem; }
+.mock-q-progress { margin: 0; font-weight: 700; color: var(--accent); }
+.mock-stage-head .flag-btn { float: none; }
+.mock-nav { display: flex; align-items: center; gap: 0.6rem; margin-top: 1rem; padding-top: 0.8rem; border-top: 1px solid var(--line); }
+.mock-nav-spacer { flex: 1 1 auto; }
+.mock-nav .btn { min-width: 9rem; }
+
+/* End-of-section review step */
+.section-review-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.2rem; }
+.section-review-card h3 { margin-top: 0; }
+.review-group { margin: 0.9rem 0; }
+.review-group h4 { margin: 0 0 0.4rem; color: var(--accent); }
+.review-jump-list { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0; margin: 0; }
+.review-jump-list li { margin: 0; }
+.review-jump { padding: 0.35rem 0.7rem; font-size: 0.9rem; }
+
+/* Final full-review (read-only reveal) */
+.review-all-heading { margin-top: 1.5rem; }
+.review-section-heading { margin-top: 1.4rem; padding-bottom: 0.3rem; border-bottom: 2px solid var(--accent); color: var(--accent); }
+.review-item { margin-bottom: 1rem; }
+.question-card.is-review { border-color: var(--accent); }
+.ml-verdict { margin: 0.2rem 0 0; color: var(--ink-soft); }
+
 /* Floating calculator */
 .calc-panel {
   position: fixed; right: 1rem; bottom: 1rem; z-index: 50; width: 230px;
@@ -269,7 +293,7 @@ code { background: #e3efed; padding: 0.05rem 0.3rem; border-radius: 4px; font-si
 
 /* Print stylesheet */
 @media print {
-  .site-nav, .storage-banner, .btn, .submit-answer, .controls-row, .filter-bar, .subtabs, .runner-bar, .calc-panel, .flag-btn { display: none !important; }
+  .site-nav, .storage-banner, .btn, .submit-answer, .controls-row, .filter-bar, .subtabs, .runner-bar, .calc-panel, .flag-btn, .mock-nav, .mock-stage-head, .review-jump-list { display: none !important; }
   body { background: #fff; }
   .passage-panel, .question-card, .score-report, .lesson-article { border-color: #000; }
 }

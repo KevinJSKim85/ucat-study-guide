@@ -335,7 +335,17 @@
   }
 
   /* ====================================================================== *
-   * MOCKS — list mocks, run the 4-section timed runner, estimated report   *
+   * MOCKS — list mocks, run the 4-section timed runner (ONE question at a   *
+   * time, deferred marking), end-of-section review, estimated report with   *
+   * full per-question reveal at the very end.                               *
+   *                                                                         *
+   * Real UCAT behaviour modelled here:                                      *
+   *   - Within a section the candidate sees ONE question, moves Next/Prev    *
+   *     freely, flags questions, and gets NO correctness feedback until the  *
+   *     whole mock is scored. Choices are stored by question id so paging    *
+   *     away and back restores the selection (engine captureOnly mode).      *
+   *   - Section order VR -> DM -> QR -> SJ; calculator only in DM/QR.        *
+   *   - Timer expiry OR "Finish section" locks the section and advances.     *
    * ====================================================================== */
   var mockState = null;
 
@@ -375,13 +385,15 @@
     mockState = {
       mock: mock,
       resolved: resolved,
-      earnedById: {},
-      answeredById: {},
-      phaseIndex: 0,            // index into SECTION_ORDER
+      choiceById: {},          // qid -> stored choice (interaction-specific shape)
+      answeredById: {},        // qid -> true once a choice exists
+      phaseIndex: 0,           // index into SECTION_ORDER
+      cursor: 0,               // current question index within the section
+      sectionQuestions: [],    // resolved question objects for the current section
+      sectionLocked: false,    // true once the section has ended (review/score)
       timer: null,
       flags: root.UCATNav.createFlagModel(),
-      controllers: [],         // per-question controllers in the current section
-      cursor: 0,               // focused question index in the current section
+      curCtl: null,            // controller for the currently-mounted question
       unbindKeys: null
     };
 
@@ -389,16 +401,25 @@
     var runner = byId("mock-runner");
     runner.hidden = false;
     byId("mock-runner-title").textContent = mock.name || mock.id;
+    // Reset all runner sub-areas.
+    byId("mock-stage").hidden = false;
+    byId("mock-section-review").hidden = true;
+    byId("mock-review-all").hidden = true;
     clear(byId("mock-report"));
+    clear(byId("mock-review-all"));
 
     byId("mock-quit").onclick = quitMock;
+    byId("mock-prev").onclick = function () { gotoQuestion(mockState.cursor - 1); };
+    byId("mock-next").onclick = function () { gotoQuestion(mockState.cursor + 1); };
+    byId("mock-finish-section").onclick = function () { requestEndSection(); };
+    byId("mock-flag-toggle").onclick = function () { toggleFlagAtCursor(); };
 
     // Keyboard shortcuts for the whole run.
     mockState.unbindKeys = root.UCATNav.bindMockShortcuts({
-      onNext: function () { moveCursor(1); },
-      onPrev: function () { moveCursor(-1); },
+      onNext: function () { gotoQuestion(mockState.cursor + 1); },
+      onPrev: function () { gotoQuestion(mockState.cursor - 1); },
       onFlag: function () { toggleFlagAtCursor(); },
-      onCalc: function () { if (calculator) calculator.toggle(); },
+      onCalc: function () { if (CALC_SECTIONS[SECTION_ORDER[mockState.phaseIndex]] && calculator) { if (!calculator.isMounted()) calculator.mount("#mock-runner"); calculator.toggle(); } },
       onSelectOption: function (idx) { selectOptionAtCursor(idx); }
     });
 
@@ -409,86 +430,26 @@
 
   function startSection(phaseIndex) {
     mockState.phaseIndex = phaseIndex;
+    mockState.sectionLocked = false;
     var code = SECTION_ORDER[phaseIndex];
-    var DATA = root.UCAT_DATA;
-    var questions = mockState.resolved.sections[code] || [];
-    mockState.controllers = [];
+    mockState.sectionQuestions = mockState.resolved.sections[code] || [];
     mockState.cursor = 0;
     mockState.flags.clear();
 
+    // Show the question stage, hide review/report.
+    byId("mock-stage").hidden = false;
+    byId("mock-section-review").hidden = true;
+    byId("mock-review-all").hidden = true;
+
     var phaseLabel = byId("mock-phase-label");
-    phaseLabel.textContent = SECTION_NAMES[code] + " — " + questions.length + " question" +
-      (questions.length === 1 ? "" : "s") + " · " + (root.UCATTimer.SECTION_SECONDS[code] / 60) +
+    var qn = mockState.sectionQuestions.length;
+    phaseLabel.textContent = SECTION_NAMES[code] + " — " + qn + " question" +
+      (qn === 1 ? "" : "s") + " · " + (root.UCATTimer.SECTION_SECONDS[code] / 60) +
       " min · " + (CALC_SECTIONS[code] ? "calculator available (Alt+C)." : "no calculator.");
 
-    // Calculator only for DM/QR.
-    if (calculator) {
-      if (CALC_SECTIONS[code]) {
-        if (!calculator.isMounted()) calculator.mount("#mock-runner");
-      } else if (calculator.isMounted()) {
-        calculator.unmount();
-      }
-    }
-    var calcBtn = byId("mock-calc-toggle");
-    if (calcBtn) {
-      calcBtn.hidden = !CALC_SECTIONS[code];
-      // Wire the toggle button once per section start (replace any prior handler
-      // by cloning the node, then re-attaching a fresh listener).
-      var newCalcBtn = calcBtn.cloneNode(true);
-      calcBtn.parentNode.replaceChild(newCalcBtn, calcBtn);
-      newCalcBtn.addEventListener("click", function () {
-        if (calculator) {
-          if (!calculator.isMounted()) calculator.mount("#mock-runner");
-          calculator.toggle();
-        }
-      });
-    }
+    setupCalcForSection(code);
 
-    var qHost = byId("mock-questions");
-    qHost.hidden = false;
-    clear(qHost);
-
-    var passagesById = mockState.resolved.passagesById;
-    var scenariosById = mockState.resolved.scenariosById;
-
-    questions.forEach(function (q, i) {
-      var block = E("div", { class: "qb-item", "data-q-index": String(i) });
-      qHost.appendChild(block);
-
-      // Flag button per question.
-      var flagBtn = E("button", { type: "button", class: "btn flag-btn", "aria-pressed": "false", text: "Flag for review" });
-      flagBtn.addEventListener("click", function () {
-        var on = mockState.flags.toggle(q.id);
-        flagBtn.setAttribute("aria-pressed", on ? "true" : "false");
-        flagBtn.classList.toggle("is-flagged", on);
-        flagBtn.textContent = on ? "Flagged ✓" : "Flag for review";
-      });
-      block.appendChild(flagBtn);
-
-      var qMount = E("div", {});
-      block.appendChild(qMount);
-      if (q.scenarioId && scenariosById[q.scenarioId]) qMount.appendChild(buildScenarioPanel(scenariosById[q.scenarioId]));
-
-      var ctl = renderItem(qMount, q, {
-        passage: q.passageId ? passagesById[q.passageId] : null,
-        index: i + 1,
-        sectionLabel: SECTION_NAMES[code],
-        onSubmit: function (result) {
-          mockState.earnedById[q.id] = result.earned;
-          mockState.answeredById[q.id] = true;
-        }
-      });
-      mockState.controllers.push({ ctl: ctl, id: q.id, block: block, flagBtn: flagBtn });
-    });
-
-    var endBtn = E("button", {
-      type: "button", class: "btn btn-primary section-end-btn", id: "mock-end-section",
-      text: phaseIndex < SECTION_ORDER.length - 1 ? "End section & continue" : "End section & see estimated score"
-    });
-    endBtn.addEventListener("click", function () { endSection(); });
-    qHost.appendChild(endBtn);
-
-    // Timer (auto-submit -> end section). Mock mode: no pause; yellow under 5:00.
+    // Timer (auto-end section on expiry). Mock mode: no pause; yellow under 5:00.
     var timerDisplay = byId("mock-timer");
     mockState.timer = root.UCATTimer.create({
       section: code,
@@ -500,22 +461,215 @@
       onExpire: function () { endSection(true); }
     });
     mockState.timer.start();
-    highlightCursor();
+
+    renderCurrentQuestion();
+  }
+
+  // Mount/unmount + (re)wire the mock calculator for the current section.
+  function setupCalcForSection(code) {
+    if (calculator) {
+      if (CALC_SECTIONS[code]) {
+        if (!calculator.isMounted()) calculator.mount("#mock-runner");
+      } else if (calculator.isMounted()) {
+        calculator.unmount();
+      }
+    }
+    var calcBtn = byId("mock-calc-toggle");
+    if (calcBtn) {
+      calcBtn.hidden = !CALC_SECTIONS[code];
+      // Replace any prior handler by cloning the node, then attach a fresh one.
+      var newCalcBtn = calcBtn.cloneNode(true);
+      calcBtn.parentNode.replaceChild(newCalcBtn, calcBtn);
+      newCalcBtn.addEventListener("click", function () {
+        if (calculator) {
+          if (!calculator.isMounted()) calculator.mount("#mock-runner");
+          calculator.toggle();
+        }
+      });
+    }
+  }
+
+  // Render the ONE question at mockState.cursor (deferred marking: captureOnly).
+  function renderCurrentQuestion() {
+    if (!mockState || mockState.sectionLocked) return;
+    var code = SECTION_ORDER[mockState.phaseIndex];
+    var questions = mockState.sectionQuestions;
+    var i = mockState.cursor;
+    var q = questions[i];
+    if (!q) return;
+
+    var passagesById = mockState.resolved.passagesById;
+    var scenariosById = mockState.resolved.scenariosById;
+
+    // Header: "<Section> · Question N of M".
+    byId("mock-q-progress").textContent = SECTION_NAMES[code] + " · Question " + (i + 1) + " of " + questions.length;
+
+    // Flag toggle reflects this question's flag state.
+    var flagBtn = byId("mock-flag-toggle");
+    var flagged = mockState.flags.isFlagged(q.id);
+    flagBtn.setAttribute("aria-pressed", flagged ? "true" : "false");
+    flagBtn.classList.toggle("is-flagged", flagged);
+    flagBtn.textContent = flagged ? "Flagged ✓ (Alt+F)" : "Flag for review (Alt+F)";
+
+    // Mount the question in captureOnly mode (no Submit, no reveal).
+    var qHost = byId("mock-questions");
+    clear(qHost);
+    var mount = E("div", {});
+    qHost.appendChild(mount);
+    if (q.scenarioId && scenariosById[q.scenarioId]) mount.appendChild(buildScenarioPanel(scenariosById[q.scenarioId]));
+
+    var qMount = E("div", {});
+    mount.appendChild(qMount);
+
+    mockState.curCtl = root.UCATInteractions.render(qMount, q, {
+      captureOnly: true,
+      passage: q.passageId ? passagesById[q.passageId] : null,
+      index: i + 1,
+      sectionLabel: SECTION_NAMES[code],
+      restore: mockState.choiceById[q.id],
+      onChange: function (choice) {
+        mockState.choiceById[q.id] = choice;
+        mockState.answeredById[q.id] = isAnswered(q, choice);
+      }
+    });
+
+    // Nav buttons: Previous disabled on first; on last question swap Next -> Finish.
+    var prevBtn = byId("mock-prev");
+    var nextBtn = byId("mock-next");
+    var finishBtn = byId("mock-finish-section");
+    prevBtn.disabled = i === 0;
+    var isLast = i === questions.length - 1;
+    nextBtn.hidden = isLast;
+    finishBtn.hidden = !isLast;
+
+    // Move focus to the question heading for screen-reader + keyboard users.
+    try {
+      var h = qMount.querySelector(".question-heading");
+      if (h) { h.setAttribute("tabindex", "-1"); h.focus(); }
+    } catch (e) { /* ignore */ }
+  }
+
+  // Decide whether a stored choice counts as "answered" (for the review step).
+  function isAnswered(q, choice) {
+    if (choice === null || choice === undefined) return false;
+    switch (q.interaction) {
+      case "mcq": return typeof choice === "number" && choice >= 0;
+      case "dragYesNo": return Array.isArray(choice) && (q.statements || []).every(function (_, i) { return choice[i] === true || choice[i] === false; });
+      case "ratingScale": return Array.isArray(choice) && (q.items || []).every(function (_, i) { return typeof choice[i] === "number"; });
+      case "mostLeast": return choice.most !== null && choice.most !== undefined && choice.least !== null && choice.least !== undefined;
+      default: return false;
+    }
+  }
+
+  function gotoQuestion(index) {
+    if (!mockState || mockState.sectionLocked) return;
+    var n = mockState.sectionQuestions.length;
+    var clamped = Math.max(0, Math.min(n - 1, index));
+    if (clamped === mockState.cursor) { renderCurrentQuestion(); return; }
+    mockState.cursor = clamped;
+    renderCurrentQuestion();
+  }
+
+  function toggleFlagAtCursor() {
+    if (!mockState || mockState.sectionLocked) return;
+    var q = mockState.sectionQuestions[mockState.cursor];
+    if (!q) return;
+    var on = mockState.flags.toggle(q.id);
+    var flagBtn = byId("mock-flag-toggle");
+    flagBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    flagBtn.classList.toggle("is-flagged", on);
+    flagBtn.textContent = on ? "Flagged ✓ (Alt+F)" : "Flag for review (Alt+F)";
+  }
+
+  function selectOptionAtCursor(idx) {
+    if (!mockState || !mockState.curCtl || mockState.sectionLocked) return;
+    if (mockState.curCtl._choose) {
+      // Only MCQ maps a single A–E key to an index; multi-arg interactions ignore it.
+      var q = mockState.sectionQuestions[mockState.cursor];
+      if (q && q.interaction === "mcq") {
+        try { mockState.curCtl._choose(idx); } catch (e) { /* ignore */ }
+      }
+    }
+  }
+
+  // Candidate clicked "Finish section": go to the end-of-section review step
+  // (flagged + unanswered) while time remains, instead of leaving immediately.
+  function requestEndSection() {
+    if (!mockState || mockState.sectionLocked) return;
+    showSectionReview();
+  }
+
+  // End-of-section review: list flagged + unanswered with jump-back, plus a
+  // confirm button to lock the section and advance. Timer keeps running.
+  function showSectionReview() {
+    var code = SECTION_ORDER[mockState.phaseIndex];
+    var questions = mockState.sectionQuestions;
+    var host = byId("mock-section-review");
+    clear(host);
+
+    var flaggedIdx = [], unansweredIdx = [];
+    questions.forEach(function (q, i) {
+      if (mockState.flags.isFlagged(q.id)) flaggedIdx.push(i);
+      if (!mockState.answeredById[q.id]) unansweredIdx.push(i);
+    });
+
+    var wrap = E("section", { class: "section-review-card", "aria-label": "End of section review" }, [
+      E("h3", { text: "Review " + SECTION_NAMES[code] + " before finishing" }),
+      E("p", { class: "muted small", text: "Time is still running. Jump back to any question to change your answer, or finish the section to lock it and continue. Locking is final — no feedback is shown until the whole mock is scored." })
+    ]);
+
+    wrap.appendChild(buildReviewGroup("Flagged for review (" + flaggedIdx.length + ")", flaggedIdx, questions, code,
+      "No questions flagged."));
+    wrap.appendChild(buildReviewGroup("Unanswered (" + unansweredIdx.length + ")", unansweredIdx, questions, code,
+      "All questions answered."));
+
+    var actions = E("div", { class: "mock-nav" });
+    var backBtn = E("button", { type: "button", class: "btn", text: "‹ Back to questions" });
+    backBtn.addEventListener("click", function () {
+      byId("mock-section-review").hidden = true;
+      byId("mock-stage").hidden = false;
+      renderCurrentQuestion();
+    });
+    var finishBtn = E("button", {
+      type: "button", class: "btn btn-primary",
+      text: mockState.phaseIndex < SECTION_ORDER.length - 1 ? "Finish section & continue" : "Finish section & see estimated score"
+    });
+    finishBtn.addEventListener("click", function () { endSection(false); });
+    actions.appendChild(backBtn);
+    actions.appendChild(E("span", { class: "mock-nav-spacer" }));
+    actions.appendChild(finishBtn);
+    wrap.appendChild(actions);
+
+    host.appendChild(wrap);
+    byId("mock-stage").hidden = true;
+    host.hidden = false;
+    try { var h = wrap.querySelector("h3"); h.setAttribute("tabindex", "-1"); h.focus(); } catch (e) {}
+  }
+
+  function buildReviewGroup(title, indices, questions, code, emptyText) {
+    var box = E("div", { class: "review-group" }, [E("h4", { text: title })]);
+    if (!indices.length) { box.appendChild(E("p", { class: "muted small", text: emptyText })); return box; }
+    var ul = E("ul", { class: "review-jump-list" });
+    indices.forEach(function (i) {
+      var q = questions[i];
+      var btn = E("button", { type: "button", class: "btn review-jump", text: "Question " + (i + 1) });
+      btn.addEventListener("click", function () {
+        mockState.cursor = i;
+        byId("mock-section-review").hidden = true;
+        byId("mock-stage").hidden = false;
+        renderCurrentQuestion();
+      });
+      ul.appendChild(E("li", {}, [btn]));
+    });
+    box.appendChild(ul);
+    return box;
   }
 
   function endSection(auto) {
     if (!mockState) return;
+    mockState.sectionLocked = true;
     if (mockState.timer) mockState.timer.reset();
-
-    // Warn about flagged/incomplete before leaving (skip when auto-expired).
-    var code = SECTION_ORDER[mockState.phaseIndex];
-    var ids = (mockState.resolved.sections[code] || []).map(function (q) { return q.id; });
-    var pend = mockState.flags.pending(ids, function (id) { return !!mockState.answeredById[id]; });
-    if (!auto && (pend.flagged.length || pend.incomplete.length)) {
-      var msg = "Before ending " + SECTION_NAMES[code] + ":\n" +
-        pend.incomplete.length + " unanswered, " + pend.flagged.length + " flagged.\nEnd the section anyway?";
-      if (root.confirm && !root.confirm(msg)) { mockState.timer.start(); return; }
-    }
+    byId("mock-section-review").hidden = true;
 
     var next = mockState.phaseIndex + 1;
     if (next < SECTION_ORDER.length) {
@@ -528,19 +682,63 @@
   function finishMock() {
     var timerDisplay = byId("mock-timer");
     if (timerDisplay) { timerDisplay.textContent = "Mock complete"; timerDisplay.classList.remove("is-warn"); }
-    byId("mock-questions").hidden = true;
+    byId("mock-stage").hidden = true;
+    byId("mock-section-review").hidden = true;
     if (calculator && calculator.isMounted()) calculator.unmount();
     if (mockState.unbindKeys) { mockState.unbindKeys(); mockState.unbindKeys = null; }
 
-    var raw = root.UCATMock.tallyRaw(mockState.resolved, mockState.earnedById);
+    // Deferred scoring: grade every stored choice now via the pure gradeQuestion.
+    var earnedById = {};
+    SECTION_ORDER.forEach(function (code) {
+      (mockState.resolved.sections[code] || []).forEach(function (q) {
+        var graded = root.UCATInteractions.gradeQuestion(q, mockState.choiceById[q.id]);
+        earnedById[q.id] = graded.earned;
+      });
+    });
+    mockState.earnedById = earnedById;
+
+    var raw = root.UCATMock.tallyRaw(mockState.resolved, earnedById);
     var report = root.UCATScoring.scoreMock(raw);
     if (progressStore) progressStore.recordMockScore(mockState.mock.id, report);
 
     var reportHost = byId("mock-report");
     clear(reportHost);
     reportHost.appendChild(root.UCATMock.buildScoreReport(report));
-    reportHost.appendChild(E("p", { class: "muted", text: "Scroll up to review every question with its rationale and worked solution, or quit to return to the mock list." }));
-    reportHost.scrollIntoView ? reportHost.scrollIntoView({ block: "start" }) : null;
+    reportHost.appendChild(E("p", { class: "muted", text: "Below: every question reviewed with the correct answer, your stored choice, per-option rationale and worked solution. Quit to return to the mock list." }));
+
+    buildFullReview();
+
+    if (reportHost.scrollIntoView) reportHost.scrollIntoView({ block: "start" });
+  }
+
+  // Full per-question reveal (correct answer + candidate's stored choice +
+  // per-option rationale + worked solution), grouped by section, in test order.
+  function buildFullReview() {
+    var host = byId("mock-review-all");
+    clear(host);
+    host.hidden = false;
+    var passagesById = mockState.resolved.passagesById;
+    var scenariosById = mockState.resolved.scenariosById;
+
+    host.appendChild(E("h2", { class: "review-all-heading", text: "Full review — every question" }));
+
+    SECTION_ORDER.forEach(function (code) {
+      var questions = mockState.resolved.sections[code] || [];
+      if (!questions.length) return;
+      host.appendChild(E("h3", { class: "review-section-heading", text: SECTION_NAMES[code] }));
+      questions.forEach(function (q, i) {
+        var block = E("div", { class: "qb-item review-item" });
+        host.appendChild(block);
+        if (q.scenarioId && scenariosById[q.scenarioId]) block.appendChild(buildScenarioPanel(scenariosById[q.scenarioId]));
+        var mount = E("div", {});
+        block.appendChild(mount);
+        root.UCATInteractions.reveal(mount, q, mockState.choiceById[q.id], {
+          passage: q.passageId ? passagesById[q.passageId] : null,
+          index: i + 1,
+          sectionLabel: SECTION_NAMES[code]
+        });
+      });
+    });
   }
 
   function quitMock() {
@@ -550,36 +748,14 @@
     mockState = null;
     byId("mock-runner").hidden = true;
     byId("mock-list").hidden = false;
+    byId("mock-stage").hidden = false;
+    byId("mock-section-review").hidden = true;
+    byId("mock-review-all").hidden = true;
     clear(byId("mock-questions"));
     clear(byId("mock-report"));
+    clear(byId("mock-review-all"));
+    clear(byId("mock-section-review"));
     var t = byId("mock-timer"); if (t) { t.textContent = ""; t.classList.remove("is-warn"); }
-  }
-
-  /* ---- mock cursor + keyboard helpers ----------------------------------- */
-  function highlightCursor() {
-    if (!mockState) return;
-    mockState.controllers.forEach(function (c, i) {
-      c.block.classList.toggle("is-cursor", i === mockState.cursor);
-    });
-    var cur = mockState.controllers[mockState.cursor];
-    if (cur && cur.block.scrollIntoView) cur.block.scrollIntoView({ block: "nearest" });
-  }
-  function moveCursor(delta) {
-    if (!mockState || !mockState.controllers.length) return;
-    mockState.cursor = Math.max(0, Math.min(mockState.controllers.length - 1, mockState.cursor + delta));
-    highlightCursor();
-  }
-  function toggleFlagAtCursor() {
-    if (!mockState) return;
-    var cur = mockState.controllers[mockState.cursor];
-    if (cur && cur.flagBtn) cur.flagBtn.click();
-  }
-  function selectOptionAtCursor(idx) {
-    if (!mockState) return;
-    var cur = mockState.controllers[mockState.cursor];
-    if (cur && cur.ctl && cur.ctl._choose) {
-      try { cur.ctl._choose(idx); } catch (e) { /* interactions with multi-arg _choose ignore single idx */ }
-    }
   }
 
   /* ====================================================================== *

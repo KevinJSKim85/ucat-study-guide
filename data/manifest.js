@@ -47,6 +47,9 @@
 
     // --- Mocks (reference ids only) ---
     "data/mocks/mock-01.js",
+    "data/mocks/mock-02.js",
+    "data/mocks/mock-03.js",
+    "data/mocks/mock-04.js",
 
     // --- Auxiliary singletons (independent) ---
     "data/lessons/lessons.js",

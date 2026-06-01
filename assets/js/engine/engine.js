@@ -53,15 +53,39 @@
   }
 
   /**
-   * renderQuestion — mount a self-marking MCQ into `container`.
+   * gradeMcq — PURE marking for an MCQ. No DOM. Used by BOTH the practice submit
+   * handler and the deferred mock scoring so the marking logic lives in one place.
+   * @param {Object} question  interaction === "mcq"
+   * @param {Number} choice    chosen option index (-1 / null / undefined = no answer)
+   * @returns {Object} { correct:boolean, chosenIndex:Number, earned:Number, marks:Number }
+   */
+  function gradeMcq(question, choice) {
+    var marks = typeof question.marks === "number" ? question.marks : 1;
+    var idx = (typeof choice === "number") ? choice : -1;
+    var correct = idx === question.answerIndex;
+    return { correct: correct, chosenIndex: idx, earned: correct ? marks : 0, marks: marks };
+  }
+
+  /**
+   * renderQuestion — mount an MCQ into `container`.
+   *
+   * Two modes:
+   *   - PRACTICE (default): self-marking. The user picks, submits, and the engine
+   *     reveals correctness + per-option rationale + worked solution.
+   *   - CAPTURE-ONLY (opts.captureOnly === true): for the timed mock runner. Renders
+   *     selectable radios, reports the current choice via opts.onChange(index), and
+   *     builds NO Submit button and reveals NOTHING (deferred marking). A prior
+   *     choice is restored via opts.restore (an index) or the returned _choose.
    *
    * @param {HTMLElement} container  target element (cleared before render)
    * @param {Object} question        a question object with interaction === "mcq"
    * @param {Object} [opts]
    *   @param {Object} [opts.passage]     passage object to show above the question
    *   @param {Boolean} [opts.skipPassage] when true, do NOT render opts.passage
-   *   @param {Function} [opts.onSubmit]  called (result, question) where result =
-   *     { correct:boolean, chosenIndex:number, earned:number, marks:number }
+   *   @param {Function} [opts.onSubmit]  practice mode: called (result, question)
+   *   @param {Boolean} [opts.captureOnly] mock mode: defer marking, no reveal
+   *   @param {Function} [opts.onChange]  capture mode: called (chosenIndex) on every pick
+   *   @param {Number} [opts.restore]     capture mode: a previously stored index to preselect
    *   @param {Number} [opts.index]       1-based display index, e.g. "Question 3"
    *   @param {String} [opts.sectionLabel] optional label shown by the heading
    * @returns {Object} controller { isSubmitted(), getChosenIndex(), _choose, _submit }
@@ -69,6 +93,7 @@
   function renderQuestion(container, question, opts) {
     opts = opts || {};
     container.innerHTML = "";
+    var captureOnly = opts.captureOnly === true;
 
     var submitted = false;
     var chosenIndex = -1;
@@ -92,7 +117,8 @@
     var group = el("div", { class: "options", role: "radiogroup", "aria-label": "Answer options" });
     var groupName = "opt-" + question.id;
 
-    var submitBtn = el("button", {
+    // Submit button exists ONLY in practice mode.
+    var submitBtn = captureOnly ? null : el("button", {
       type: "button",
       class: "btn btn-primary submit-answer",
       text: "Submit answer",
@@ -114,7 +140,8 @@
       ]);
       input.addEventListener("change", function () {
         chosenIndex = i;
-        submitBtn.disabled = false;
+        if (submitBtn) submitBtn.disabled = false;
+        if (captureOnly && typeof opts.onChange === "function") opts.onChange(chosenIndex);
       });
       inputs.push(input);
       group.appendChild(el("div", { class: "option-row" }, [input, label]));
@@ -123,24 +150,19 @@
 
     var feedback = el("div", { class: "feedback", "aria-live": "polite", hidden: "hidden" });
 
-    submitBtn.addEventListener("click", function () {
-      if (submitted || chosenIndex < 0) return;
-      submitted = true;
-      submitBtn.disabled = true;
-      inputs.forEach(function (inp) { inp.disabled = true; });
-      reveal();
-      if (typeof opts.onSubmit === "function") {
-        var correct = chosenIndex === question.answerIndex;
-        opts.onSubmit({
-          correct: correct,
-          chosenIndex: chosenIndex,
-          earned: correct ? marks : 0,
-          marks: marks
-        }, question);
-      }
-    });
-
-    card.appendChild(submitBtn);
+    if (submitBtn) {
+      submitBtn.addEventListener("click", function () {
+        if (submitted || chosenIndex < 0) return;
+        submitted = true;
+        submitBtn.disabled = true;
+        inputs.forEach(function (inp) { inp.disabled = true; });
+        reveal();
+        if (typeof opts.onSubmit === "function") {
+          opts.onSubmit(gradeMcq(question, chosenIndex), question);
+        }
+      });
+      card.appendChild(submitBtn);
+    }
     card.appendChild(feedback);
     container.appendChild(card);
 
@@ -176,18 +198,89 @@
       feedback.appendChild(el("p", { class: "worked-solution", text: question.workedSolution }));
     }
 
+    function choose(i) {
+      if (inputs[i]) {
+        inputs[i].checked = true;
+        chosenIndex = i;
+        if (submitBtn) submitBtn.disabled = false;
+        if (captureOnly && typeof opts.onChange === "function") opts.onChange(chosenIndex);
+      }
+    }
+
+    // Restore a prior choice in capture mode (silently, without firing onChange).
+    if (captureOnly && typeof opts.restore === "number" && opts.restore >= 0 && inputs[opts.restore]) {
+      inputs[opts.restore].checked = true;
+      chosenIndex = opts.restore;
+    }
+
     return {
       isSubmitted: function () { return submitted; },
       getChosenIndex: function () { return chosenIndex; },
-      _choose: function (i) {
-        if (inputs[i]) { inputs[i].checked = true; chosenIndex = i; submitBtn.disabled = false; }
-      },
-      _submit: function () { submitBtn.click(); }
+      _choose: choose,
+      _submit: function () { if (submitBtn) submitBtn.click(); }
     };
+  }
+
+  /**
+   * revealQuestion — read-only, fully-revealed MCQ for end-of-mock review.
+   * Shows every option with the correct key marked, the candidate's stored choice
+   * flagged, per-option rationale, and the worked solution. Nothing is interactive.
+   * @param {HTMLElement} container
+   * @param {Object} question  interaction === "mcq"
+   * @param {Number} choice    the candidate's stored index (-1 = unanswered)
+   * @param {Object} [opts]    { passage, index, sectionLabel }
+   */
+  function revealQuestion(container, question, choice, opts) {
+    opts = opts || {};
+    container.innerHTML = "";
+    var options = question.options || [];
+    var chosenIndex = (typeof choice === "number") ? choice : -1;
+
+    if (opts.passage && !opts.skipPassage) container.appendChild(buildPassagePanel(opts.passage));
+
+    var card = el("section", { class: "question-card is-review", "data-question-id": question.id });
+    var heading = opts.index ? "Question " + opts.index : "Question";
+    if (opts.sectionLabel) heading = opts.sectionLabel + " · " + heading;
+    card.appendChild(el("h3", { class: "question-heading", text: heading }));
+    card.appendChild(el("p", { class: "question-stem", text: question.stem }));
+
+    var group = el("div", { class: "options", role: "list", "aria-label": "Answer options (reviewed)" });
+    options.forEach(function (optText, i) {
+      var isKey = i === question.answerIndex;
+      var isChosen = i === chosenIndex;
+      var row = el("div", { class: "option-row" + (isKey ? " is-correct" : "") + (isChosen && !isKey ? " is-incorrect" : "") }, [
+        el("span", { class: "option-letter", text: LETTERS[i] || String(i + 1) }),
+        el("span", { class: "option-text", text: optText })
+      ]);
+      var tag = isKey ? "✓ Correct answer" : (isChosen ? "✗ Your answer" : "");
+      if (tag) row.appendChild(el("span", { class: "option-marker", text: tag }));
+      if (question.perOptionRationale && question.perOptionRationale[i]) {
+        row.appendChild(el("p", { class: "option-rationale", text: question.perOptionRationale[i] }));
+      }
+      group.appendChild(row);
+    });
+    card.appendChild(group);
+
+    var correct = chosenIndex === question.answerIndex;
+    var L = chosenIndex < 0 ? "—" : (LETTERS[chosenIndex] || String(chosenIndex + 1));
+    var LK = LETTERS[question.answerIndex] || String(question.answerIndex + 1);
+    var feedback = el("div", { class: "feedback" });
+    feedback.appendChild(el("p", {
+      class: correct ? "verdict verdict-correct" : "verdict verdict-incorrect",
+      text: chosenIndex < 0
+        ? "Not answered. The answer is " + LK + "."
+        : (correct ? "Correct. You chose " + L + "." : "Incorrect. You chose " + L + "; the answer is " + LK + ".")
+    }));
+    feedback.appendChild(el("h4", { class: "solution-heading", text: "Worked solution" }));
+    feedback.appendChild(el("p", { class: "worked-solution", text: question.workedSolution }));
+    card.appendChild(feedback);
+    container.appendChild(card);
   }
 
   root.UCATEngine = {
     renderQuestion: renderQuestion,
+    revealQuestion: revealQuestion,
+    gradeMcq: gradeMcq,
     buildPassagePanel: buildPassagePanel,
     LETTERS: LETTERS,
     _el: el

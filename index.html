@@ -112,7 +112,7 @@
     <!-- ============================ MOCKS ============================ -->
     <section data-view-panel="mocks" aria-labelledby="mocks-h" hidden>
       <h2 id="mocks-h">Mocks</h2>
-      <p class="muted">The four sections run in the real UCAT order — Verbal Reasoning, Decision Making, Quantitative Reasoning, Situational Judgement — each separately timed. When a section's timer reaches zero it locks automatically. After the last section you get an estimated score report. Keyboard shortcuts: Alt+N next, Alt+P previous, Alt+F flag, Alt+C calculator, A–E select an option.</p>
+      <p class="muted">The four sections run in the real UCAT order — Verbal Reasoning, Decision Making, Quantitative Reasoning, Situational Judgement — each separately timed. You see one question at a time and move Next/Previous freely; flag any question for review. No correctness feedback is shown during the mock — every answer is marked only after the whole paper is scored. Before each section ends you can review flagged and unanswered questions while time remains. When a section's timer reaches zero it locks automatically. After the last section you get an estimated score report and can then review every question with full worked solutions. Keyboard shortcuts: Alt+N next, Alt+P previous, Alt+F flag, Alt+C calculator, A–E select an option.</p>
       <div id="mock-list"><!-- mock cards injected --></div>
 
       <div id="mock-runner" hidden>
@@ -127,8 +127,28 @@
             <button type="button" id="mock-quit" class="btn">Quit mock</button>
           </div>
         </div>
-        <div id="mock-questions"><!-- section questions injected --></div>
+
+        <!-- One-at-a-time question stage (deferred marking: no feedback here). -->
+        <div id="mock-stage">
+          <div class="mock-stage-head">
+            <p id="mock-q-progress" class="mock-q-progress" aria-live="polite"></p>
+            <button type="button" id="mock-flag-toggle" class="btn flag-btn" aria-pressed="false">Flag for review</button>
+          </div>
+          <div id="mock-questions"><!-- the single current question is injected here --></div>
+          <div class="mock-nav">
+            <button type="button" id="mock-prev" class="btn">‹ Previous (Alt+P)</button>
+            <span id="mock-nav-spacer" class="mock-nav-spacer"></span>
+            <button type="button" id="mock-next" class="btn btn-primary">Next › (Alt+N)</button>
+            <button type="button" id="mock-finish-section" class="btn btn-primary" hidden>Finish section</button>
+          </div>
+        </div>
+
+        <!-- End-of-section review step (flagged + unanswered, jump back). -->
+        <div id="mock-section-review" hidden aria-live="polite"><!-- review list injected --></div>
+
+        <!-- Final estimated score report + full per-question reveal. -->
         <div id="mock-report" aria-live="polite"><!-- estimated score report injected --></div>
+        <div id="mock-review-all" hidden><!-- full reviewed questions injected --></div>
       </div>
     </section>
 
@@ -223,6 +243,9 @@
   <script src="data/questions/sj-b.js"></script>
   <script src="data/questions/sj-c.js"></script>
   <script src="data/mocks/mock-01.js"></script>
+  <script src="data/mocks/mock-02.js"></script>
+  <script src="data/mocks/mock-03.js"></script>
+  <script src="data/mocks/mock-04.js"></script>
   <script src="data/lessons/lessons.js"></script>
   <script src="data/lessons/lessons-vr.js"></script>
   <script src="data/lessons/lessons-dm.js"></script>
