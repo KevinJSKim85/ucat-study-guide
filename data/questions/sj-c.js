@@ -63,23 +63,22 @@
       "Of the three options below, which is the MOST appropriate and which is the " +
       "LEAST appropriate action for Dr Okafor to take?",
     options: [
-      "Contact the prescribing consultant or the on-call senior straight away to check the dose before it is given, and make sure the dose is not administered until it has been clarified.",
       "Cross out the prescription and write what she believes is the correct dose herself, without speaking to anyone, so the round can continue on time.",
+      "Contact the prescribing consultant or the on-call senior straight away to check the dose before it is given, and make sure the dose is not administered until it has been clarified.",
       "Leave the chart unchanged and wait for the consultant to return from clinic in a few hours, since the first dose is not due yet."
     ],
-    mostIndex: 0,
-    leastIndex: 1,
+    mostIndex: 1,
+    leastIndex: 0,
     marks: 1,
     workedSolution:
       "Patient safety comes first, and a possible ten-fold overdose must be clarified " +
       "before the drug is given. Contacting a senior to check the dose while ensuring " +
-      "it is held (option 1) protects the patient and respects the limits of her own " +
-      "authority — MOST appropriate. Silently rewriting a senior's prescription on her " +
-      "own judgement (option 2) is unsafe and oversteps her competence: if she is " +
-      "mistaken she could cause harm, and the change is unverified — LEAST appropriate. " +
-      "Simply waiting (option 3) is poor because it risks the wrong dose being given by " +
-      "someone else before the consultant returns, but at least it does not introduce a " +
-      "new unchecked error, so it sits between the two.",
+      "it is held protects the patient and respects the limits of her own authority — " +
+      "MOST appropriate. Silently rewriting a senior's prescription on her own judgement " +
+      "is unsafe and oversteps her competence: if she is mistaken she could cause harm, " +
+      "and the change is unverified — LEAST appropriate. Simply waiting is poor because " +
+      "it risks the wrong dose being given by someone else before the consultant returns, " +
+      "but at least it does not introduce a new unchecked error, so it sits between the two.",
     difficulty: "easy",
     source: SRC
   });
@@ -141,22 +140,22 @@
       "Of the three options below, which is the MOST appropriate and which is the " +
       "LEAST appropriate response for Tomas to give?",
     options: [
-      "Tell the patient honestly that he is a student and is not the right person to interpret the result, and that he will make sure the doctor speaks with her about it as soon as possible.",
+      "Reassure the patient that everything looks completely fine so that she does not worry while she waits for the doctor.",
       "Tell the patient the result looks like cancer, because she has asked him a direct question and he believes patients have a right to honesty.",
-      "Reassure the patient that everything looks completely fine so that she does not worry while she waits for the doctor."
+      "Tell the patient honestly that he is a student and is not the right person to interpret the result, and that he will make sure the doctor speaks with her about it as soon as possible."
     ],
-    mostIndex: 0,
-    leastIndex: 2,
+    mostIndex: 2,
+    leastIndex: 0,
     marks: 1,
     workedSolution:
       "Tomas must be honest about his role and ensure the patient is not left without " +
       "support. Explaining that he cannot interpret the result and arranging for the " +
-      "doctor to discuss it (option 1) is honest, stays within his competence, and gets " +
-      "the patient proper care — MOST appropriate. Telling her it 'looks like cancer' " +
-      "(option 2) breaks significant news he is not competent or authorised to deliver, " +
-      "with no support in place, which could cause serious harm. Falsely reassuring her " +
-      "that all is fine (option 3) is a direct lie that is both dishonest and unsafe, " +
-      "and may delay her engaging with treatment — LEAST appropriate.",
+      "doctor to discuss it is honest, stays within his competence, and gets the patient " +
+      "proper care — MOST appropriate. Falsely reassuring her that all is fine is a " +
+      "direct lie that is both dishonest and unsafe, and may delay her engaging with " +
+      "treatment — LEAST appropriate. Telling her the result 'looks like cancer' breaks " +
+      "significant news he is not competent or authorised to deliver, with no support in " +
+      "place, which could cause serious harm, so it sits between the two.",
     difficulty: "medium",
     source: SRC
   });
@@ -227,12 +226,12 @@
     workedSolution:
       "A doctor who may be impaired at work is a patient-safety risk that must be " +
       "addressed. Talking to Dr Hale, encouraging help, and escalating to a senior " +
-      "(option 1) balances compassion with the overriding duty to protect patients — " +
-      "MOST appropriate. Covering for him and hiding mistakes (option 2) protects the " +
-      "friend at patients' expense and is dishonest, but it does at least involve some " +
-      "extra checking of the patients. Waiting for actual harm before acting (option 3) " +
-      "knowingly leaves patients exposed to a foreseeable risk and is the clearest " +
-      "failure of the duty to act — LEAST appropriate.",
+      "balances compassion with the overriding duty to protect patients — MOST " +
+      "appropriate. Waiting for actual harm before acting knowingly leaves patients " +
+      "exposed to a foreseeable risk and is the clearest failure of the duty to act — " +
+      "LEAST appropriate. Covering for him and hiding mistakes protects the friend at " +
+      "patients' expense and is dishonest, but it does at least involve some extra " +
+      "checking of the patients, so it sits between the two.",
     difficulty: "medium",
     source: SRC
   });
@@ -248,22 +247,22 @@
       "Dr Bryce decides he should raise his concern. Of the three options below, " +
       "which is the MOST appropriate and which is the LEAST appropriate way to do so?",
     options: [
-      "Arrange to speak in confidence with his educational supervisor or the responsible consultant, describing factually what he has observed.",
       "Post an anonymous warning in the doctors' group chat suggesting people keep an eye on Dr Hale's patients.",
+      "Arrange to speak in confidence with his educational supervisor or the responsible consultant, describing factually what he has observed.",
       "Confront Dr Hale loudly at the nurses' station in front of patients and staff and tell him to go home."
     ],
-    mostIndex: 0,
+    mostIndex: 1,
     leastIndex: 2,
     marks: 1,
     workedSolution:
       "Concerns about a colleague should be raised factually through a responsible " +
-      "person. Speaking in confidence to a supervisor with the facts (option 1) is the " +
-      "correct, fair, and effective route — MOST appropriate. An anonymous group-chat " +
-      "warning (option 2) is unprofessional and unfair to Dr Hale and unlikely to " +
-      "trigger proper support, but it does not publicly humiliate him in front of " +
-      "patients. A loud confrontation at the nurses' station (option 3) breaches " +
-      "confidentiality and dignity, is unprofessional in front of patients, and could " +
-      "destabilise care on the spot — LEAST appropriate.",
+      "person. Speaking in confidence to a supervisor with the facts is the correct, " +
+      "fair, and effective route — MOST appropriate. A loud confrontation at the nurses' " +
+      "station breaches confidentiality and dignity, is unprofessional in front of " +
+      "patients, and could destabilise care on the spot — LEAST appropriate. An " +
+      "anonymous group-chat warning is unprofessional and unfair to Dr Hale and unlikely " +
+      "to trigger proper support, but it does not publicly humiliate him in front of " +
+      "patients, so it sits between the two.",
     difficulty: "medium",
     source: SRC
   });
@@ -292,22 +291,21 @@
       "Of the three options below, which is the MOST appropriate and which is the " +
       "LEAST appropriate response by Dr Singh?",
     options: [
-      "Thank the family warmly, decline the cash gift with a clear explanation that she cannot accept it, and suggest they donate to the ward or hospital charity if they wish.",
+      "Decline the money but tell the family she would happily accept the same amount as a gift card instead.",
       "Quietly accept the envelope to avoid offending the family, and tell no one about it.",
-      "Decline the money but tell the family she would happily accept the same amount as a gift card instead."
+      "Thank the family warmly, decline the cash gift with a clear explanation that she cannot accept it, and suggest they donate to the ward or hospital charity if they wish."
     ],
-    mostIndex: 0,
+    mostIndex: 2,
     leastIndex: 1,
     marks: 1,
     workedSolution:
       "Accepting a large personal cash gift can compromise professional judgement and " +
       "must be handled openly. Politely declining, explaining why, and redirecting to a " +
-      "charity donation (option 1) preserves the relationship while respecting probity " +
-      "— MOST appropriate. Secretly pocketing £500 (option 2) is the clearest breach of " +
-      "probity and transparency — LEAST appropriate. Declining cash but asking for an " +
-      "equivalent gift card (option 3) still accepts a large personal benefit and merely " +
-      "changes its form, so it is better than secret cash but clearly worse than " +
-      "declining and redirecting it.",
+      "charity donation preserves the relationship while respecting probity — MOST " +
+      "appropriate. Secretly pocketing £500 is the clearest breach of probity and " +
+      "transparency — LEAST appropriate. Declining cash but asking for an equivalent " +
+      "gift card still accepts a large personal benefit and merely changes its form, so " +
+      "it is better than secret cash but clearly worse than declining and redirecting it.",
     difficulty: "easy",
     source: SRC
   });
@@ -377,13 +375,12 @@
     workedSolution:
       "Doctors should avoid treating people close to them and must not prescribe " +
       "outside a proper assessment. Showing empathy, declining to prescribe, and " +
-      "steering his friend to appropriate care (option 1) is supportive and within the " +
-      "rules — MOST appropriate. Writing an antidepressant prescription for a friend at " +
-      "a party (option 2) abandons objectivity, skips proper assessment and follow-up, " +
-      "and is the clearest breach of prescribing standards — LEAST appropriate. Telling " +
-      "him to take supplements and 'tough it out' (option 3) is poor advice that " +
-      "dismisses a real problem, but it does not involve unsafe prescribing, so it sits " +
-      "in between.",
+      "steering his friend to appropriate care is supportive and within the rules — " +
+      "MOST appropriate. Writing an antidepressant prescription for a friend at a party " +
+      "abandons objectivity, skips proper assessment and follow-up, and is the clearest " +
+      "breach of prescribing standards — LEAST appropriate. Telling him to take " +
+      "supplements and 'tough it out' is poor advice that dismisses a real problem, but " +
+      "it does not involve unsafe prescribing, so it sits in between.",
     difficulty: "medium",
     source: SRC
   });
@@ -445,22 +442,22 @@
       "Of the three options below, which is the MOST appropriate and which is the " +
       "LEAST appropriate action for Dr Lin to take?",
     options: [
-      "Respect the patient's informed refusal, ensure she has all the information and support she needs, and continue to offer alternative care she will accept.",
       "Reassure the relative by quietly arranging to give the transfusion once the patient is asleep, so no one has to argue about it.",
+      "Respect the patient's informed refusal, ensure she has all the information and support she needs, and continue to offer alternative care she will accept.",
       "Tell the patient bluntly that if she refuses she is on her own and the team can do nothing further for her."
     ],
-    mostIndex: 0,
-    leastIndex: 1,
+    mostIndex: 1,
+    leastIndex: 0,
     marks: 1,
     workedSolution:
       "An adult with capacity has the right to refuse treatment even if the decision " +
       "seems unwise. Respecting her informed refusal while supporting her and offering " +
-      "acceptable alternatives (option 1) upholds autonomy and continues her care — " +
-      "MOST appropriate. Sedating or waiting until she is asleep to transfuse against " +
-      "her wishes (option 2) is treating without consent — effectively an assault on a " +
-      "competent patient — LEAST appropriate. Telling her she is 'on her own' (option 3) " +
-      "is an unkind, coercive abandonment of care, which is wrong but does not override " +
-      "her bodily autonomy by force, so it sits between the two.",
+      "acceptable alternatives upholds autonomy and continues her care — MOST " +
+      "appropriate. Sedating or waiting until she is asleep to transfuse against her " +
+      "wishes is treating without consent — effectively an assault on a competent " +
+      "patient — LEAST appropriate. Telling her she is 'on her own' is an unkind, " +
+      "coercive abandonment of care, which is wrong but does not override her bodily " +
+      "autonomy by force, so it sits between the two.",
     difficulty: "medium",
     source: SRC
   });
@@ -521,23 +518,22 @@
       "Of the three options below, which is the MOST appropriate and which is the " +
       "LEAST appropriate action for Aisha to take?",
     options: [
-      "Decide not to post any patient details or photographs, and instead reflect on what she learned privately or discuss it anonymously with her tutor.",
       "Post the story but remove the hospital name, while keeping the patient's age and the photograph because she thinks the patient is unrecognisable.",
-      "Post the full story, hospital name, age, and photograph, because she has not used the patient's name and finds the case fascinating."
+      "Post the full story, hospital name, age, and photograph, because she has not used the patient's name and finds the case fascinating.",
+      "Decide not to post any patient details or photographs, and instead reflect on what she learned privately or discuss it anonymously with her tutor."
     ],
-    mostIndex: 0,
-    leastIndex: 2,
+    mostIndex: 2,
+    leastIndex: 1,
     marks: 1,
     workedSolution:
       "Patient confidentiality covers photographs and any combination of details that " +
       "could identify someone, and clinical images must not be shared without consent " +
       "and proper authorisation. Not posting any details or images and instead " +
-      "reflecting privately (option 1) fully protects confidentiality — MOST " +
-      "appropriate. Removing only the hospital name but keeping the age and an " +
-      "operative photo (option 2) still risks identification and shares a clinical image " +
-      "without consent, but it does reduce the identifying detail. Posting everything " +
-      "including the photograph (option 3) is the most serious breach of confidentiality " +
-      "— LEAST appropriate.",
+      "reflecting privately fully protects confidentiality — MOST appropriate. Posting " +
+      "everything including the photograph is the most serious breach of confidentiality " +
+      "— LEAST appropriate. Removing only the hospital name but keeping the age and an " +
+      "operative photo still risks identification and shares a clinical image without " +
+      "consent, but it does reduce the identifying detail, so it sits between the two.",
     difficulty: "easy",
     source: SRC
   });
@@ -606,12 +602,12 @@
     workedSolution:
       "Doctors must be open about mistakes, put things right, and learn from them " +
       "(the duty of candour). Escalating for review, being honest with the patient, and " +
-      "reporting the incident (option 1) protects the patient and is fully honest — " +
-      "MOST appropriate. Silently fixing the chart and only speaking up if the patient " +
-      "deteriorates (option 2) delays a needed review and is not open, but it is not " +
-      "actively deceptive. Falsifying the notes to hide the error (option 3) is " +
-      "dishonest, obstructs care and learning, and is the most serious breach — LEAST " +
-      "appropriate.",
+      "reporting the incident protects the patient and is fully honest — MOST " +
+      "appropriate. Falsifying the notes to hide the error is dishonest, obstructs care " +
+      "and learning, and is the most serious breach — LEAST appropriate. Silently " +
+      "fixing the chart and only speaking up if the patient deteriorates delays a needed " +
+      "review and is not open, but it is not actively deceptive, so it sits between " +
+      "the two.",
     difficulty: "easy",
     source: SRC
   });
@@ -672,23 +668,22 @@
       "Of the three options below, which is the MOST appropriate and which is the " +
       "LEAST appropriate response by Dr Pereira?",
     options: [
-      "Explain clearly that she is willing to help but is not trained for those procedures, and ask for appropriate senior cover or a safe alternative arrangement.",
       "Accept the shift and attempt the unfamiliar procedures as best she can, hoping nothing goes wrong because the team is desperate.",
+      "Explain clearly that she is willing to help but is not trained for those procedures, and ask for appropriate senior cover or a safe alternative arrangement.",
       "Reluctantly agree to be present on the unit but quietly plan to call the on-call senior immediately for anything beyond her competence."
     ],
-    mostIndex: 0,
-    leastIndex: 1,
+    mostIndex: 1,
+    leastIndex: 0,
     marks: 1,
     workedSolution:
       "Doctors must recognise the limits of their competence and not provide care they " +
       "are not trained for. Stating willingness to help while being honest about her " +
-      "limits and asking for proper senior cover (option 1) protects patients and the " +
-      "team — MOST appropriate. Accepting and attempting untrained procedures and " +
-      "'hoping' (option 2) directly endangers patients and is the clearest breach of " +
-      "working within competence — LEAST appropriate. Agreeing to be present but " +
-      "planning to call seniors for anything beyond her competence (option 3) is risky " +
-      "if she is the only cover, yet it keeps her within her limits by escalating, so it " +
-      "sits between the two.",
+      "limits and asking for proper senior cover protects patients and the team — MOST " +
+      "appropriate. Accepting and attempting untrained procedures and 'hoping' directly " +
+      "endangers patients and is the clearest breach of working within competence — " +
+      "LEAST appropriate. Agreeing to be present but planning to call seniors for " +
+      "anything beyond her competence is risky if she is the only cover, yet it keeps " +
+      "her within her limits by escalating, so it sits between the two.",
     difficulty: "medium",
     source: SRC
   });
@@ -705,22 +700,21 @@
       "three options below, which is the MOST appropriate and which is the LEAST " +
       "appropriate next step for Dr Pereira?",
     options: [
-      "Escalate the staffing gap to the on-call consultant or site manager so a safe plan can be put in place and the risk is formally recognised.",
       "Keep her concerns to herself and just get on with it, so she is not seen as someone who refuses to be a team player.",
-      "Agree to help with tasks within her competence while insisting that a suitably trained senior is contactable and that the gap is documented."
+      "Agree to help with tasks within her competence while insisting that a suitably trained senior is contactable and that the gap is documented.",
+      "Escalate the staffing gap to the on-call consultant or site manager so a safe plan can be put in place and the risk is formally recognised."
     ],
-    mostIndex: 0,
-    leastIndex: 1,
+    mostIndex: 2,
+    leastIndex: 0,
     marks: 1,
     workedSolution:
       "A genuine safe-staffing gap should be escalated so those responsible can put a " +
-      "safe plan in place. Escalating to the consultant or site manager (option 1) gets " +
-      "the problem to people who can fix it and formally records the risk — MOST " +
-      "appropriate. Staying silent to avoid seeming unhelpful (option 2) leaves patients " +
-      "exposed and abandons her duty to raise concerns — LEAST appropriate. Helping " +
-      "within competence while ensuring senior backup and documenting the gap (option 3) " +
-      "is a reasonable interim step that keeps her within her limits, so it sits between " +
-      "the two.",
+      "safe plan in place. Escalating to the consultant or site manager gets the problem " +
+      "to people who can fix it and formally records the risk — MOST appropriate. " +
+      "Staying silent to avoid seeming unhelpful leaves patients exposed and abandons " +
+      "her duty to raise concerns — LEAST appropriate. Helping within competence while " +
+      "ensuring senior backup and documenting the gap is a reasonable interim step that " +
+      "keeps her within her limits, so it sits between the two.",
     difficulty: "hard",
     source: SRC
   });
@@ -759,13 +753,13 @@
     marks: 1,
     workedSolution:
       "Valid consent requires that the patient genuinely understands the information. " +
-      "Waiting for a professional interpreter (option 1) ensures real understanding and " +
-      "proper consent for a non-urgent procedure — MOST appropriate. Using the teenage " +
-      "son (option 2) risks inaccurate translation, breaches the patient's privacy, and " +
-      "places an unfair burden on a child, but the patient does at least receive some " +
-      "explanation. Treating ambiguous nods as consent (option 3) means proceeding with " +
-      "no real understanding at all, which is effectively acting without valid consent " +
-      "— LEAST appropriate.",
+      "Waiting for a professional interpreter ensures real understanding and proper " +
+      "consent for a non-urgent procedure — MOST appropriate. Treating ambiguous nods " +
+      "as consent means proceeding with no real understanding at all, which is " +
+      "effectively acting without valid consent — LEAST appropriate. Using the teenage " +
+      "son risks inaccurate translation, breaches the patient's privacy, and places an " +
+      "unfair burden on a child, but the patient does at least receive some explanation, " +
+      "so it sits between the two.",
     difficulty: "medium",
     source: SRC
   });
@@ -827,23 +821,22 @@
       "Of the three options below, which is the MOST appropriate and which is the " +
       "LEAST appropriate action for Dr Novak to take?",
     options: [
-      "Check that the nurse is alright, and raise the behaviour through an appropriate channel such as a supervisor, educational lead, or the hospital's concerns process.",
       "Stay out of it entirely, reasoning that challenging a powerful surgeon could damage his own career.",
+      "Check that the nurse is alright, and raise the behaviour through an appropriate channel such as a supervisor, educational lead, or the hospital's concerns process.",
       "Confront the surgeon aggressively in front of everyone and threaten to report him, to put him in his place."
     ],
-    mostIndex: 0,
-    leastIndex: 1,
+    mostIndex: 1,
+    leastIndex: 0,
     marks: 1,
     workedSolution:
       "Bullying undermines teamwork and patient safety, and doctors should treat " +
       "colleagues with respect and challenge unacceptable behaviour appropriately. " +
-      "Supporting the nurse and raising the behaviour through a proper channel " +
-      "(option 1) is constructive and effective — MOST appropriate. Doing nothing to " +
-      "protect his own career (option 2) abandons a distressed colleague and lets a " +
-      "harmful culture continue, failing the duty to act — LEAST appropriate. An " +
-      "aggressive public confrontation (option 3) is unprofessional and could inflame " +
-      "the situation and disrupt care, but it does at least attempt to stop the " +
-      "behaviour, so it sits between the two.",
+      "Checking on the nurse and raising the behaviour through a proper channel is " +
+      "constructive and effective — MOST appropriate. Staying out of it entirely to " +
+      "protect his own career abandons a distressed colleague and lets a harmful culture " +
+      "continue, failing the duty to act — LEAST appropriate. An aggressive public " +
+      "confrontation is unprofessional and could inflame the situation and disrupt care, " +
+      "but it does at least attempt to stop the behaviour, so it sits between the two.",
     difficulty: "medium",
     source: SRC
   });
@@ -891,22 +884,22 @@
       "Of the three options below, which is the MOST appropriate and which is the " +
       "LEAST appropriate course of action?",
     options: [
-      "Raise the concern honestly through the proper process, giving his name and a factual account, and seek advice from his defence body or a senior mentor if he is unsure.",
       "Drop the matter because raising it might be uncomfortable and could expose who reported it.",
-      "Spread the story among colleagues to build a case against the surgeon before deciding whether to report it."
+      "Spread the story among colleagues to build a case against the surgeon before deciding whether to report it.",
+      "Raise the concern honestly through the proper process, giving his name and a factual account, and seek advice from his defence body or a senior mentor if he is unsure."
     ],
-    mostIndex: 0,
-    leastIndex: 2,
+    mostIndex: 2,
+    leastIndex: 1,
     marks: 1,
     workedSolution:
       "Concerns about patient safety and professional behaviour should be raised " +
       "honestly and openly through the correct process. Raising it factually under his " +
-      "own name and seeking advice if unsure (option 1) is the proper, fair route — " +
-      "MOST appropriate. Dropping it because it is uncomfortable (option 2) leaves the " +
-      "behaviour unchallenged but at least does not unfairly damage anyone behind their " +
-      "back. Spreading the story among colleagues to 'build a case' (option 3) is " +
-      "gossip that can unfairly prejudice a process and damage reputations outside any " +
-      "fair procedure — LEAST appropriate.",
+      "own name and seeking advice if unsure is the proper, fair route — MOST " +
+      "appropriate. Spreading the story among colleagues to 'build a case' is gossip " +
+      "that can unfairly prejudice a process and damage reputations outside any fair " +
+      "procedure — LEAST appropriate. Dropping it because it is uncomfortable leaves " +
+      "the behaviour unchallenged but at least does not unfairly damage anyone behind " +
+      "their back, so it sits between the two.",
     difficulty: "hard",
     source: SRC
   });
@@ -937,22 +930,21 @@
       "LEAST appropriate response by Dr Reyes to the mother's call?",
     options: [
       "Explain in general terms that he cannot share information about another person's consultation without their consent, without confirming or denying any details.",
-      "Tell the mother exactly what her daughter discussed, because as a parent she has a right to know what is happening with her child.",
-      "Deny that the daughter attended at all, to protect her confidentiality."
+      "Deny that the daughter attended at all, to protect her confidentiality.",
+      "Tell the mother exactly what her daughter discussed, because as a parent she has a right to know what is happening with her child."
     ],
     mostIndex: 0,
-    leastIndex: 1,
+    leastIndex: 2,
     marks: 1,
     workedSolution:
       "A competent young person is owed the same confidentiality as an adult. Explaining " +
       "that he cannot share another person's consultation without consent, without " +
-      "confirming or denying details (option 1), protects confidentiality honestly — " +
-      "MOST appropriate. Telling the mother everything (option 2) breaches the patient's " +
-      "confidentiality and her trust, against the duty owed to a competent young person " +
-      "— LEAST appropriate. Flatly denying she attended (option 3) protects " +
-      "confidentiality but does so by lying, which is dishonest and could unravel; it is " +
-      "worse than a neutral refusal but not as harmful as disclosing the content, so it " +
-      "sits between the two.",
+      "confirming or denying details, protects confidentiality honestly — MOST " +
+      "appropriate. Telling the mother everything breaches the patient's confidentiality " +
+      "and her trust, against the duty owed to a competent young person — LEAST " +
+      "appropriate. Flatly denying she attended protects confidentiality but does so by " +
+      "lying, which is dishonest and could unravel; it is worse than a neutral refusal " +
+      "but not as harmful as disclosing the content, so it sits between the two.",
     difficulty: "hard",
     source: SRC
   });
@@ -1001,24 +993,24 @@
       "person to be at real risk of serious harm. Of the three options below, which is " +
       "the MOST appropriate and which is the LEAST appropriate action?",
     options: [
-      "Explain to the young person why he is worried, tell her he may need to share information to keep her safe, and involve the appropriate safeguarding lead.",
       "Do nothing differently and keep everything confidential regardless, because she asked him not to tell anyone.",
+      "Explain to the young person why he is worried, tell her he may need to share information to keep her safe, and involve the appropriate safeguarding lead.",
       "Immediately phone the mother with the full details without telling the young person he is going to do so."
     ],
-    mostIndex: 0,
+    mostIndex: 1,
     leastIndex: 2,
     marks: 1,
     workedSolution:
       "Confidentiality is important but not absolute: it can be overridden to protect a " +
       "young person from serious harm, ideally with their knowledge and through the " +
       "right safeguarding route. Explaining his worry, being honest that he may need to " +
-      "share information, and involving the safeguarding lead (option 1) protects her " +
-      "appropriately — MOST appropriate. Keeping everything confidential despite a real " +
-      "risk of serious harm (option 2) wrongly treats confidentiality as absolute and " +
+      "share information, and involving the safeguarding lead protects her appropriately " +
+      "— MOST appropriate. Phoning the mother with full details without telling the " +
+      "patient discloses confidential information in an uncontrolled way and destroys " +
+      "her trust without due process — LEAST appropriate. Keeping everything confidential " +
+      "despite a real risk of serious harm wrongly treats confidentiality as absolute and " +
       "leaves her in danger, but it does not itself disclose her information " +
-      "inappropriately. Phoning the mother with full details and without telling the " +
-      "patient (option 3) discloses confidential information in an uncontrolled way and " +
-      "destroys her trust without due process — LEAST appropriate.",
+      "inappropriately, so it sits between the two.",
     difficulty: "hard",
     source: SRC
   });
@@ -1069,21 +1061,21 @@
       "below, which is the MOST appropriate and which is the LEAST appropriate next " +
       "step?",
     options: [
-      "Hand the envelope to a senior or the appropriate administrative office, explaining what happened so it can be returned or dealt with transparently.",
+      "Keep the cash since the family insisted, and say nothing further about it.",
       "Leave the envelope in an unlocked drawer and decide what to do about it some other time.",
-      "Keep the cash since the family insisted, and say nothing further about it."
+      "Hand the envelope to a senior or the appropriate administrative office, explaining what happened so it can be returned or dealt with transparently."
     ],
-    mostIndex: 0,
-    leastIndex: 2,
+    mostIndex: 2,
+    leastIndex: 0,
     marks: 1,
     workedSolution:
       "Handling an unwanted cash gift transparently keeps Dr Singh's probity intact. " +
       "Passing the envelope to a senior or administrative office with an explanation " +
-      "(option 1) deals with it openly and properly — MOST appropriate. Leaving the cash " +
-      "in an unlocked drawer to deal with later (option 2) is careless and unresolved, " +
-      "but she has not taken the money for herself. Keeping the cash and staying silent " +
-      "(option 3) is exactly the non-transparent personal benefit she should avoid — " +
-      "LEAST appropriate.",
+      "deals with it openly and properly — MOST appropriate. Keeping the cash and " +
+      "staying silent is exactly the non-transparent personal benefit she should avoid " +
+      "— LEAST appropriate. Leaving the cash in an unlocked drawer to deal with later " +
+      "is careless and unresolved, but she has not taken the money for herself, so it " +
+      "sits between the two.",
     difficulty: "medium",
     source: SRC
   });
@@ -1133,21 +1125,20 @@
       "and which is the LEAST appropriate?",
     options: [
       "Explain honestly and in plain language what went wrong, apologise, set out what is being done to check he is safe, and answer his questions.",
-      "Give a vague account that something 'might not have been quite right' without making clear that an error occurred.",
-      "Tell the patient that the overnight team is entirely to blame for the mistake, to keep his confidence in her."
+      "Tell the patient that the overnight team is entirely to blame for the mistake, to keep his confidence in her.",
+      "Give a vague account that something 'might not have been quite right' without making clear that an error occurred."
     ],
     mostIndex: 0,
-    leastIndex: 2,
+    leastIndex: 1,
     marks: 1,
     workedSolution:
       "Being open and honest when something goes wrong means giving a clear account, " +
       "apologising, and explaining what is being done. A plain, honest explanation with " +
-      "an apology and a safety plan (option 1) fulfils the duty of candour — MOST " +
-      "appropriate. A vague account that hides that an error occurred (option 2) is " +
-      "evasive and falls short of true candour, but it is not an active falsehood about " +
-      "who was responsible. Blaming the overnight team for her own error (option 3) is " +
-      "dishonest and unfairly shifts responsibility onto colleagues — LEAST " +
-      "appropriate.",
+      "an apology and a safety plan fulfils the duty of candour — MOST appropriate. " +
+      "Blaming the overnight team for her own error is dishonest and unfairly shifts " +
+      "responsibility onto colleagues — LEAST appropriate. A vague account that hides " +
+      "that an error occurred is evasive and falls short of true candour, but it is not " +
+      "an active falsehood about who was responsible, so it sits between the two.",
     difficulty: "medium",
     source: SRC
   });
