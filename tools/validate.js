@@ -70,7 +70,10 @@ var ID_PATTERNS = {
 
 /* --- error collection -------------------------------------------------- */
 var errors = [];
+var warnings = [];
+var mostIndexCounts = [0, 0, 0]; // counts for mostIndex 0, 1, 2
 function err(id, msg) { errors.push((id ? "[" + id + "] " : "") + msg); }
+function warn(msg) { warnings.push("WARNING: " + msg); }
 function isNonEmptyString(v) { return typeof v === "string" && v.trim().length > 0; }
 function isInt(v) { return typeof v === "number" && v % 1 === 0; }
 
@@ -111,6 +114,76 @@ function evalExpr(expr) {
 }
 
 function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = b; b = a % b; a = t; } return a || 1; }
+
+/* --- option canonicalization for distinctness check -------------------- *
+ * Returns a canonical string for comparison purposes:
+ *   - Fraction "a/b" → reduced to lowest terms, e.g. "2/8" → "1/4"
+ *   - Numeric string (after stripping thousands separators, units, %, £$€, whitespace)
+ *     → parsed as float, returned as a normalised string so "50.0" == "50"
+ *   - Plain text → trimmed string (no numeric parse)
+ * Returns null if the value is not parseable as a number/fraction (plain text).
+ */
+function canonicaliseOption(raw) {
+  var s = String(raw).trim();
+  // Strip thousands separators and currency symbols for numeric testing
+  var stripped = s.replace(/,/g, "").replace(/^[£$€]\s?/, "").replace(/%$/, "").trim();
+  // Fraction detection: digits/digits (allow optional sign, spaces around /)
+  var fracMatch = stripped.match(/^(-?\d+)\s*\/\s*(\d+)$/);
+  if (fracMatch) {
+    var num = parseInt(fracMatch[1], 10);
+    var den = parseInt(fracMatch[2], 10);
+    if (den === 0) return s; // degenerate; treat as plain text
+    var g = gcd(Math.abs(num), den);
+    return (num / g) + "/" + (den / g);
+  }
+  // Numeric detection
+  var n = parseFloat(stripped);
+  if (!isNaN(n) && stripped !== "") {
+    // normalise: remove trailing zeros after decimal
+    return String(n);
+  }
+  // Plain text — return trimmed for comparison
+  return null; // signal: compare as trimmed string instead
+}
+
+/* --- CHECK (a): inter-option distinctness (hard error) ----------------- */
+function checkOptionDistinctness(q) {
+  if (!Array.isArray(q.options) || q.options.length < 2) return;
+  var seen = {}; // canonical value -> first option index
+  for (var i = 0; i < q.options.length; i++) {
+    var raw = q.options[i];
+    var canon = canonicaliseOption(raw);
+    // For plain text options, fall back to trimmed string comparison
+    var key = (canon !== null) ? ("NUM:" + canon) : ("TXT:" + String(raw).trim());
+    if (seen.hasOwnProperty(key)) {
+      err(q.id, "DISTINCTNESS: options[" + seen[key] + "] '" + q.options[seen[key]] +
+          "' and options[" + i + "] '" + raw +
+          "' are equal in value (canonical: '" + (canon !== null ? canon : String(raw).trim()) + "')");
+    } else {
+      seen[key] = i;
+    }
+  }
+}
+
+/* --- CHECK (c): VR bestAnswer worked-solution label -------------------- */
+// Conservative regex: matches "Option X is correct", "Option X is the answer",
+// "Option X." at end of sentence, or "the answer is Option X".
+var VR_LABEL_RE = /\bOption\s+([A-E])\b(?:\s+is\s+(?:correct|the\s+answer|the\s+correct\s+answer)|\s+restates|\s+states|\s+captures|\s+matches|\s+names|\s+describes|\s+mirrors|\s+gathers|\.)/i;
+// We use a stricter pattern that only fires on a definitive answer claim:
+var VR_ANSWER_CLAIM_RE = /(?:the\s+(?:correct\s+)?answer\s+is\s+Option\s+([A-E]))|(?:\bOption\s+([A-E])\s+is\s+(?:correct|the\s+(?:correct\s+)?answer))/i;
+function checkVrLabel(q) {
+  if (q.type !== "bestAnswer" || q.section !== "VR") return;
+  if (!isNonEmptyString(q.workedSolution)) return;
+  var m = VR_ANSWER_CLAIM_RE.exec(q.workedSolution);
+  if (!m) return;
+  var letter = (m[1] || m[2]).toUpperCase();
+  var expected = ["A", "B", "C", "D", "E"].indexOf(letter); // 0-based
+  if (expected === -1) return;
+  if (q.answerIndex !== expected) {
+    err(q.id, "VR-LABEL: workedSolution claims 'Option " + letter + "' but answerIndex=" +
+        q.answerIndex + " (" + ["A","B","C","D","E"][q.answerIndex] + ")");
+  }
+}
 
 // Strip a trailing ".0"/".00" so "50.0" -> "50" to match clean option text.
 function trimZeros(s) { return s.replace(/\.0+$/, "").replace(/(\.\d*?)0+$/, "$1"); }
@@ -269,6 +342,12 @@ function checkMcq(q, spec) {
   }
   if (q.marks !== 1) err(q.id, "mcq marks must be 1");
 
+  // (a) inter-option distinctness
+  checkOptionDistinctness(q);
+
+  // (c) VR bestAnswer label check
+  checkVrLabel(q);
+
   // numeric recompute (if a check is declared)
   if (q.check) recompute(q);
 }
@@ -301,6 +380,7 @@ function checkMostLeast(q) {
     err(q.id, "mostLeast must have exactly 3 non-empty options");
   }
   if (!isInt(q.mostIndex) || q.mostIndex < 0 || q.mostIndex > 2) err(q.id, "mostIndex must be an integer 0..2");
+  else mostIndexCounts[q.mostIndex]++; // (b) collect for position-bias check
   if (!isInt(q.leastIndex) || q.leastIndex < 0 || q.leastIndex > 2) err(q.id, "leastIndex must be an integer 0..2");
   if (q.mostIndex === q.leastIndex) err(q.id, "mostIndex and leastIndex must differ");
   if (q.marks !== 1) err(q.id, "mostLeast marks must be 1");
@@ -390,6 +470,18 @@ function main() {
   (data.mocks || []).forEach(function (m) { checkMock(m, questionsBySection); });
   checkGlobalUniqueness(data);
 
+  // (b) mostLeast position-bias check (warning only)
+  var totalMostLeast = mostIndexCounts[0] + mostIndexCounts[1] + mostIndexCounts[2];
+  if (totalMostLeast > 0) {
+    for (var mi = 0; mi <= 2; mi++) {
+      if (mostIndexCounts[mi] / totalMostLeast > 0.50) {
+        warn("mostLeast position bias: mostIndex=" + mi + " appears in " +
+             mostIndexCounts[mi] + "/" + totalMostLeast + " items (" +
+             (mostIndexCounts[mi] / totalMostLeast * 100).toFixed(1) + "%) — exceeds 50%");
+      }
+    }
+  }
+
   var counts = {
     passages: (data.passages || []).length,
     questions: (data.questions || []).length,
@@ -414,8 +506,12 @@ function report(counts, bySec) {
     if (bySec) console.log("  questions by section: VR " + bySec.VR + " · DM " + bySec.DM + " · QR " + bySec.QR + " · SJ " + bySec.SJ);
     console.log("");
   }
+  if (warnings.length > 0) {
+    warnings.forEach(function (w) { console.log("  " + w); });
+    console.log("");
+  }
   if (errors.length === 0) {
-    console.log("RESULT: PASS — 0 errors.");
+    console.log("RESULT: PASS — 0 errors" + (warnings.length ? ", " + warnings.length + " warning(s)." : "."));
     process.exit(0);
   } else {
     console.log("RESULT: FAIL — " + errors.length + " error(s):");
