@@ -169,7 +169,7 @@
     marks: 1,
     workedSolution:
       "Locate the hybrid sentence: office attendance for collaboration days, remote " +
-      "work for concentration. Option A mirrors that split. B, C and D each assert a " +
+      "work for concentration. Option B mirrors that split. A, C and D each assert a " +
       "motive or claim the passage does not make.",
     difficulty: "medium",
     source: SRC
@@ -285,8 +285,8 @@
     marks: 1,
     workedSolution:
       "Each option matches a different tool in the passage. Transmission is the one " +
-      "that relocates power across regions. Option A is that description; B is " +
-      "batteries, C is demand response, and D contradicts the backup-capacity point.",
+      "that relocates power across regions. Option D is that description; A is " +
+      "batteries, B is demand response, and C contradicts the backup-capacity point.",
     difficulty: "medium",
     source: SRC
   });
@@ -427,8 +427,8 @@
     ],
     marks: 1,
     workedSolution:
-      "Locate the analysts' caution: 'none of these moves is free'. Option A restates " +
-      "the two example costs. B, C and D contradict the passage on risk, cost, and the " +
+      "Locate the analysts' caution: 'none of these moves is free'. Option C restates " +
+      "the two example costs. A, B and D contradict the passage on risk, cost, and the " +
       "value of resilience respectively.",
     difficulty: "medium",
     source: SRC
@@ -544,8 +544,8 @@
     marks: 1,
     workedSolution:
       "Paragraph two lists why plastics are hardest: many types, contamination, and " +
-      "competition with cheap oil-based plastic. Option A gathers those reasons. The " +
-      "others contradict specific statements in the passage.",
+      "competition with cheap oil-based plastic. Option D gathers those reasons. A, B " +
+      "and C contradict specific statements in the passage.",
     difficulty: "medium",
     source: SRC
   });
@@ -574,7 +574,7 @@
     marks: 1,
     workedSolution:
       "The final paragraph states both lessons plainly: prices govern recycling, and " +
-      "smarter design beats collection alone. Option A combines them. B, C and D each " +
+      "smarter design beats collection alone. Option D combines them. A, B and C each " +
       "contradict an explicit statement.",
     difficulty: "hard",
     source: SRC
@@ -713,8 +713,7 @@
     marks: 1,
     workedSolution:
       "Paragraph two explains the seasonal squeeze: concentrated earning and temporary " +
-      "work. Option A restates it. B contradicts the crowded-then-quiet pattern; C and " +
-      "D contradict other details.",
+      "work. Option D restates it. A, B and C each contradict details in the passage.",
     difficulty: "medium",
     source: SRC
   });
@@ -798,8 +797,8 @@
     marks: 1,
     workedSolution:
       "The final sentence balances both views: liberation for some, precarity for " +
-      "others. Option A states that balance. B and C take one side; D contradicts the " +
-      "'different outcomes' note.",
+      "others. Option D states that balance. A and B each take one side; C contradicts " +
+      "the 'different outcomes' note.",
     difficulty: "medium",
     source: SRC
   });
@@ -860,7 +859,7 @@
     marks: 1,
     workedSolution:
       "The critics' point is economic: low per-task pay forces long hours, shrinking " +
-      "real flexibility. Option A states that mechanism. The others invent rules or " +
+      "real flexibility. Option D states that mechanism. A, B and C invent rules or " +
       "contradict the benefits and legal details.",
     difficulty: "medium",
     source: SRC
@@ -1006,8 +1005,8 @@
     ],
     marks: 1,
     workedSolution:
-      "The distinguishing feature is targeting by personal records. Option A states it. " +
-      "B contradicts the unchanged purpose; C and D misplace details from elsewhere in " +
+      "The distinguishing feature is targeting by personal records. Option B states it. " +
+      "A contradicts the unchanged purpose; C and D misplace details from elsewhere in " +
       "the passage.",
     difficulty: "medium",
     source: SRC
@@ -1092,8 +1091,8 @@
     marks: 1,
     workedSolution:
       "The closing sentence frames a park as one tool dependent on management and " +
-      "surroundings. Option A restates it. B contradicts the boundary critique; C and D " +
-      "take positions the passage explicitly rejects.",
+      "surroundings. Option C restates it. A and B contradict or reject what the passage " +
+      "says; D takes a position the passage explicitly rejects.",
     difficulty: "medium",
     source: SRC
   });
@@ -1154,7 +1153,7 @@
     marks: 1,
     workedSolution:
       "The stated reasoning is that locals who benefit will sustain protection longer. " +
-      "Option A quotes it. B, C and D invent a requirement, overstate results, or " +
+      "Option D quotes it. A, B and C invent a requirement, overstate results, or " +
       "misattribute the regret.",
     difficulty: "medium",
     source: SRC
@@ -1297,8 +1296,8 @@
     ],
     marks: 1,
     workedSolution:
-      "The fastest repayment combines long distance with clean electricity. Option A " +
-      "states both. B and C describe the slow or never cases; D confuses the money side " +
+      "The fastest repayment combines long distance with clean electricity. Option C " +
+      "states both. A and B describe the slow or never cases; D confuses the money side " +
       "with the emissions side.",
     difficulty: "hard",
     source: SRC
@@ -1438,7 +1437,7 @@
     marks: 1,
     workedSolution:
       "The passage links the early/late distinction to choosing the right remedy. " +
-      "Option A states that reasoning. B, C and D contradict the remedy discussion in " +
+      "Option B states that reasoning. A, C and D contradict the remedy discussion in " +
       "the passage.",
     difficulty: "medium",
     source: SRC
