@@ -50,6 +50,10 @@
 
     // --- Auxiliary singletons (independent) ---
     "data/lessons/lessons.js",
+    "data/lessons/lessons-vr.js",
+    "data/lessons/lessons-dm.js",
+    "data/lessons/lessons-qr.js",
+    "data/lessons/lessons-sj.js",
     "data/schedule.js",
     "data/reference.js"
   ];
